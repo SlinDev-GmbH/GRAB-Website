@@ -176,5 +176,6 @@ export async function onRequest(context: Ctx) {
 		}
 	}
 
-	return new Response('Not Found', { status: 404 });
+	return context.next();
+	// return new Response('Not Found', { status: 404 });
 }
