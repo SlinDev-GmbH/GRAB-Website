@@ -1,6 +1,6 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 import { AddToCuratedListRequest } from '../requests/curation/AddToCuratedListRequest.js';
 import { RemoveFromCuratedListRequest } from '../requests/curation/RemoveFromCuratedListRequest.js';
 import { GetLevelDetailsRequest } from '../requests/levels/GetLevelDetailsRequest.js';

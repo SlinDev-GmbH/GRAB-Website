@@ -231,21 +231,23 @@ class SGMLoader extends THREE.Loader {
 		let group = new THREE.Group();
 		const textureLoader = new THREE.TextureLoader(this.manager);
 
-		const threeMaterials = await Promise.all(materials.map(async (material) => {
-			// Check if colors array is defined and has at least one element
-			let color = material.colors && material.colors.length > 0 ? material.colors[0][0] : [1, 1, 1]; // Default to white
-			const texture = await this.loadMaterialTexture(textureLoader, baseUrl, file, material);
+		const threeMaterials = await Promise.all(
+			materials.map(async (material) => {
+				// Check if colors array is defined and has at least one element
+				let color = material.colors && material.colors.length > 0 ? material.colors[0][0] : [1, 1, 1]; // Default to white
+				const texture = await this.loadMaterialTexture(textureLoader, baseUrl, file, material);
 
-			const matOptions = {
-				color: texture ? new THREE.Color(1, 1, 1) : new THREE.Color(color[0], color[1], color[2]),
-			};
-			if (texture) {
-				matOptions.map = texture;
-				matOptions.transparent = true;
-			}
+				const matOptions = {
+					color: texture ? new THREE.Color(1, 1, 1) : new THREE.Color(color[0], color[1], color[2]),
+				};
+				if (texture) {
+					matOptions.map = texture;
+					matOptions.transparent = true;
+				}
 
-			return new THREE.MeshStandardMaterial(matOptions);
-		}));
+				return new THREE.MeshStandardMaterial(matOptions);
+			}),
+		);
 
 		meshes.forEach((mesh) => {
 			const geometry = new THREE.BufferGeometry();

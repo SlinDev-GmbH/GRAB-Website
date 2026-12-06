@@ -190,7 +190,9 @@ export default {
 	width: fit-content;
 	height: fit-content;
 	margin: auto;
-	transition: background-color 0.3s ease, transform 0.3s ease;
+	transition:
+		background-color 0.3s ease,
+		transform 0.3s ease;
 	transform: scale(1);
 }
 .thumb-wrapper:hover .plays {

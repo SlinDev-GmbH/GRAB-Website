@@ -1,4 +1,4 @@
-import { SERVER_URL, MAX_FORMAT_VERSION } from '../../configuration';
+import { MAX_FORMAT_VERSION, SERVER_URL } from '../../configuration';
 import { request, safe_json } from '../RequestUtils';
 
 export async function ListRequest(type, difficulty, tag, search_term, user_id, page_timestamp) {

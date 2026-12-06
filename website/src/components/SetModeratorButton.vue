@@ -1,6 +1,6 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import { SetIsModeratorRequest } from '../requests/roles/SetIsModeratorRequest.js';
 

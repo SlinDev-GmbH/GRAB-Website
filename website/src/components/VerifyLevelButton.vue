@@ -1,9 +1,9 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
-import { SetLevelTagsRequest } from '../requests/levels/SetLevelTagsRequest.js';
 import { RemoveLevelFromVerificationQueueRequest } from '../requests/levels/RemoveLevelFromVerificationQueueRequest.js';
+import { SetLevelTagsRequest } from '../requests/levels/SetLevelTagsRequest.js';
 
 export default {
 	props: {

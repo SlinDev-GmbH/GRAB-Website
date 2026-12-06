@@ -55,7 +55,9 @@ export default {
 	background-color: var(--hover);
 	border-radius: 50%;
 	padding: 3px;
-	transition: background-color 0.1s linear, transform 0.1s linear;
+	transition:
+		background-color 0.1s linear,
+		transform 0.1s linear;
 	transform: scale(1);
 }
 @media screen and (max-width: 500px) {

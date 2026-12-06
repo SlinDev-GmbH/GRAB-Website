@@ -1,8 +1,8 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
-import { SetUserFavoritesRequest } from '../requests/users/SetUserFavoritesRequest.js';
+import { mapState } from 'pinia';
 import { RemoveUserFavoritesRequest } from '../requests/users/RemoveUserFavoritesRequest.js';
+import { SetUserFavoritesRequest } from '../requests/users/SetUserFavoritesRequest.js';
 
 export default {
 	props: {
@@ -60,7 +60,9 @@ export default {
 	background-color: var(--hover);
 	border-radius: 50%;
 	padding: 5px;
-	transition: background-color 0.1s linear, transform 0.1s linear;
+	transition:
+		background-color 0.1s linear,
+		transform 0.1s linear;
 	transform: scale(1);
 }
 

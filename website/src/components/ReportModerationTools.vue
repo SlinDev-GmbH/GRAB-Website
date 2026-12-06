@@ -1,14 +1,14 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import ModerationInfo from './ModerationInfo.vue';
 import ModerationPopup from './ModerationPopup.vue';
 
 import { ApproveLevelRequest } from '../requests/levels/ApproveLevelRequest';
-import { ResetReportsRequest } from '../requests/users/ResetReportsRequest';
-import { ModerationActionRequest } from '../requests/users/ModerationActionRequest';
 import { UnhideLevelRequest } from '../requests/levels/UnhideLevelRequest';
+import { ModerationActionRequest } from '../requests/users/ModerationActionRequest';
+import { ResetReportsRequest } from '../requests/users/ResetReportsRequest';
 
 export default {
 	components: {

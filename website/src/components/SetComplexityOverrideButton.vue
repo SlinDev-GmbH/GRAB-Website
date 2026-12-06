@@ -1,6 +1,6 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import { SetComplexityOverrideRequest } from '../requests/users/SetComplexityOverrideRequest.js';
 

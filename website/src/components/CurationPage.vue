@@ -1,13 +1,13 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import CurationControls from './CurationControls.vue';
+import DropDown from './DropDown.vue';
+import LegalTerms from './LegalTerms.vue';
+import LoginButton from './LoginButton.vue';
 import NewCurationButton from './NewCurationButton.vue';
 import RemoveCurationButton from './RemoveCurationButton.vue';
-import LegalTerms from './LegalTerms.vue';
-import DropDown from './DropDown.vue';
-import LoginButton from './LoginButton.vue';
 
 import { GetCuratedListsRequest } from '../requests/curation/GetCuratedListsRequest';
 

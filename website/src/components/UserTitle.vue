@@ -1,14 +1,14 @@
 <script>
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
-import UserModerationTools from './UserModerationTools.vue';
-import PurchaseHistory from './PurchaseHistory.vue';
 import ModerationHistory from './ModerationHistory.vue';
 import PrefabsList from './PrefabsList.vue';
+import PurchaseHistory from './PurchaseHistory.vue';
+import UserModerationTools from './UserModerationTools.vue';
 
-import { GetUserInfoRequest } from '../requests/users/GetUserInfoRequest.js';
-import { GetUserInfoAdminRequest } from '../requests/users/GetUserInfoAdminRequest.js';
 import { GetPrefabListRequest } from '../requests/prefabs/GetPrefabListRequest.js';
+import { GetUserInfoAdminRequest } from '../requests/users/GetUserInfoAdminRequest.js';
+import { GetUserInfoRequest } from '../requests/users/GetUserInfoRequest.js';
 
 export default {
 	components: {

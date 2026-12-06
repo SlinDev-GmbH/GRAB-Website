@@ -1,17 +1,17 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
+import GiftCosmeticButton from './GiftCosmeticButton.vue';
 import ModerationInfo from './ModerationInfo.vue';
 import ModerationPopup from './ModerationPopup.vue';
-import SetCreatorButton from './SetCreatorButton.vue';
-import SetVerifierButton from './SetVerifierButton.vue';
-import SetModeratorButton from './SetModeratorButton.vue';
 import SetAttestationExemptButton from './SetAttestationExemptButton.vue';
-import SetSuperModeratorButton from './SetSuperModeratorButton.vue';
-import SetDeveloperButton from './SetDeveloperButton.vue';
-import GiftCosmeticButton from './GiftCosmeticButton.vue';
 import SetComplexityOverrideButton from './SetComplexityOverrideButton.vue';
+import SetCreatorButton from './SetCreatorButton.vue';
+import SetDeveloperButton from './SetDeveloperButton.vue';
+import SetModeratorButton from './SetModeratorButton.vue';
+import SetSuperModeratorButton from './SetSuperModeratorButton.vue';
+import SetVerifierButton from './SetVerifierButton.vue';
 
 import { RemoveModerationActionRequest } from '../requests/users/RemoveModerationActionRequest';
 

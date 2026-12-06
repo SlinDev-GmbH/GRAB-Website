@@ -2,16 +2,18 @@ syntax = "proto3";
 
 package COD.Replay;
 
-import "types.proto";
-
-message Replay
-{
-	repeated Frame frames = 1;
+message Vector {
+  float x = 1;
+  float y = 2;
+  float z = 3;
 }
 
-message Frame
-{
-	optional float timestamp = 1;
-	optional Types.Vector position = 2;
-	optional Types.Vector checkpoint = 16;
+message Replay {
+  repeated Frame frames = 1;
+}
+
+message Frame {
+  optional float timestamp = 1;
+  optional Vector position = 2;
+  optional Vector checkpoint = 16;
 }

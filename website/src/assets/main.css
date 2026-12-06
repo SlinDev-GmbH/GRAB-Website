@@ -183,7 +183,9 @@ body:not(:has(> div > #homepage)) {
 	.section-fade {
 		opacity: 0;
 		transform: translateY(5vh);
-		transition: opacity 0.3s ease-out, transform 0.5s ease-out;
+		transition:
+			opacity 0.3s ease-out,
+			transform 0.5s ease-out;
 		will-change: opacity, visibility;
 	}
 	.section-fade.section-visible {

@@ -1,0 +1,12 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"paths": {
+			"@/*": ["./src/*"],
+			"@grab/level-format/*": ["../packages/level-format/src/*"],
+			"@grab/level-loader/*": ["../packages/level-loader/src/*"]
+		},
+		"lib": ["ES2023", "DOM", "DOM.Iterable"]
+	},
+	"exclude": ["node_modules", "dist"]
+}

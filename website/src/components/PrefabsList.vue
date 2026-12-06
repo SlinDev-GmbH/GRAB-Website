@@ -2,13 +2,14 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
-import { LevelLoader } from '../assets/LevelLoader.js';
+import { LevelLoader } from '@grab/level-loader/LevelLoader';
 import * as THREE from 'three';
+import { levelRoots } from '../assets/levelRoots.js';
 
-import { PrefabBlockRequest } from '../requests/prefabs/PrefabBlockRequest.js';
-import { ModerationActionRequest } from '../requests/users/ModerationActionRequest.js';
-import { PrefabDeleteRequest } from '../requests/prefabs/PrefabDeleteRequest.js';
 import { DownloadPrefabRequest } from '../requests/prefabs/DownloadPrefabRequest.js';
+import { PrefabBlockRequest } from '../requests/prefabs/PrefabBlockRequest.js';
+import { PrefabDeleteRequest } from '../requests/prefabs/PrefabDeleteRequest.js';
+import { ModerationActionRequest } from '../requests/users/ModerationActionRequest.js';
 
 import CopyButton from './CopyButton.vue';
 
@@ -64,12 +65,12 @@ export default {
 			const prefabs = [];
 
 			if (!window._levelLoader)
-				window._levelLoader = new LevelLoader({
+				window._levelLoader = new LevelLoader(levelRoots, {
 					sky: false,
 					lights: true,
 					text: true,
 					triggers: true,
-					code: true,
+					GASM: true,
 					sound: true,
 					light: true,
 					sublevels: true,

@@ -35,7 +35,11 @@ export const useUserStore = defineStore('user', {
 		},
 		isModerator: (state) => {
 			if (!state.isLoggedIn) return false;
-			return state.user.info.is_moderator === true || state.user.info.is_supermoderator === true || state.user.info.is_admin === true;
+			return (
+				state.user.info.is_moderator === true ||
+				state.user.info.is_supermoderator === true ||
+				state.user.info.is_admin === true
+			);
 		},
 		isVerifier: (state) => {
 			if (!state.isLoggedIn) return false;

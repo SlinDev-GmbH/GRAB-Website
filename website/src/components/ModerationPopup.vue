@@ -1,14 +1,14 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import DropDown from './DropDown.vue';
 
-import { ReportLevelRequest } from '../requests/levels/ReportLevelRequest';
-import { HideLevelRequest } from '../requests/levels/HideLevelRequest';
-import { ResetReportsRequest } from '../requests/users/ResetReportsRequest';
-import { ModerationActionRequest } from '../requests/users/ModerationActionRequest';
 import { GetLevelDetailsRequest } from '../requests/levels/GetLevelDetailsRequest';
+import { HideLevelRequest } from '../requests/levels/HideLevelRequest';
+import { ReportLevelRequest } from '../requests/levels/ReportLevelRequest';
+import { ModerationActionRequest } from '../requests/users/ModerationActionRequest';
+import { ResetReportsRequest } from '../requests/users/ResetReportsRequest';
 
 export default {
 	components: {

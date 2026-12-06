@@ -1,9 +1,9 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
-import { GetUserLogsRequest } from '../requests/logging/GetUserLogsRequest';
 import { DeleteUserLogsRequest } from '../requests/logging/DeleteUserLogsRequest';
+import { GetUserLogsRequest } from '../requests/logging/GetUserLogsRequest';
 
 import CardLogLogging from './CardLogLogging.vue';
 

@@ -1,4 +1,4 @@
-import { EventDispatcher, MOUSE, Quaternion, Spherical, TOUCH, Vector2, Vector3, Plane, Ray, MathUtils } from 'three';
+import { EventDispatcher, MathUtils, MOUSE, Plane, Quaternion, Ray, Spherical, TOUCH, Vector2, Vector3 } from 'three';
 
 // OrbitControls performs orbiting, dollying (zooming), and panning.
 // Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
@@ -203,7 +203,9 @@ class OrbitControls extends EventDispatcher {
 						spherical.theta = Math.max(min, Math.min(max, spherical.theta));
 					} else {
 						spherical.theta =
-							spherical.theta > (min + max) / 2 ? Math.max(min, spherical.theta) : Math.min(max, spherical.theta);
+							spherical.theta > (min + max) / 2
+								? Math.max(min, spherical.theta)
+								: Math.min(max, spherical.theta);
 					}
 				}
 
@@ -283,7 +285,9 @@ class OrbitControls extends EventDispatcher {
 
 						newRadius = offset.length();
 					} else {
-						console.warn('WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled.');
+						console.warn(
+							'WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled.',
+						);
 						scope.zoomToCursor = false;
 					}
 

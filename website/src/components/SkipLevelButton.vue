@@ -1,6 +1,6 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import { RemoveLevelFromVerificationQueueRequest } from '../requests/levels/RemoveLevelFromVerificationQueueRequest.js';
 

@@ -1,21 +1,21 @@
 <script>
-import { GetLevelReportInfoRequest } from '../requests/levels/GetLevelReportInfoRequest.js';
 import { GetLevelDetailsRequest } from '../requests/levels/GetLevelDetailsRequest.js';
+import { GetLevelReportInfoRequest } from '../requests/levels/GetLevelReportInfoRequest.js';
 
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 import { computed } from 'vue';
 
-import ReportModerationTools from './ReportModerationTools.vue';
-import VerifyLevelButton from './VerifyLevelButton.vue';
-import SkipLevelButton from './SkipLevelButton.vue';
-import HideLevelButton from './HideLevelButton.vue';
-import UnhideLevelButton from './UnhideLevelButton.vue';
-import FavoriteLevelButton from './FavoriteLevelButton.vue';
-import ReportLevelButton from './ReportLevelButton.vue';
-import UnscheduleDeletionButton from './UnscheduleDeletionButton.vue';
-import ThumbnailFullscreenButton from './ThumbnailFullscreenButton.vue';
 import DifficultyCell from './DifficultyCell.vue';
+import FavoriteLevelButton from './FavoriteLevelButton.vue';
+import HideLevelButton from './HideLevelButton.vue';
+import ReportLevelButton from './ReportLevelButton.vue';
+import ReportModerationTools from './ReportModerationTools.vue';
+import SkipLevelButton from './SkipLevelButton.vue';
+import ThumbnailFullscreenButton from './ThumbnailFullscreenButton.vue';
+import UnhideLevelButton from './UnhideLevelButton.vue';
+import UnscheduleDeletionButton from './UnscheduleDeletionButton.vue';
+import VerifyLevelButton from './VerifyLevelButton.vue';
 
 export default {
 	components: {
@@ -288,8 +288,8 @@ export default {
 					this.isApproved || this.isRecovered || this.isVerified
 						? 'color: var(--green)'
 						: this.isHidden || this.isSkipped || (this.listType === 'tab_deletion_queue' && !isRecovered)
-						? 'color: var(--red);'
-						: ''
+							? 'color: var(--red);'
+							: ''
 				"
 			>
 				{{ item.title || '' }}
@@ -366,7 +366,9 @@ export default {
 	width: 100%;
 	border-radius: 15px;
 	box-shadow: 0 0 0 #0005;
-	transition: box-shadow 0.1s linear, transform 0.2s ease;
+	transition:
+		box-shadow 0.1s linear,
+		transform 0.2s ease;
 	transform: scale(1);
 }
 .card:hover,
@@ -549,7 +551,9 @@ export default {
 	display: flex;
 	flex-direction: column;
 	place-content: center;
-	transition: background-color 0.1s linear, transform 0.1s linear;
+	transition:
+		background-color 0.1s linear,
+		transform 0.1s linear;
 	transform: scale(1);
 }
 .play-button:hover,

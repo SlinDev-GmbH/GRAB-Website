@@ -6,7 +6,9 @@ class MeshUtils {
 	}
 
 	static getColorFromInput(colorInput) {
-		return colorInput instanceof THREE.Color ? colorInput : new THREE.Color(...(Array.isArray(colorInput) ? colorInput : [colorInput]));
+		return colorInput instanceof THREE.Color
+			? colorInput
+			: new THREE.Color(...(Array.isArray(colorInput) ? colorInput : [colorInput]));
 	}
 
 	static applyColors(scene, item, group) {

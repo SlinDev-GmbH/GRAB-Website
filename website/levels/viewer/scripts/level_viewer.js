@@ -1,38 +1,38 @@
-import * as THREE from 'three';
-import { FreeControls } from './free_controls.js';
-import { GLTFExporter } from 'three/examples/jsm//exporters/GLTFExporter.js';
-import * as config from '../../../src/configuration';
-import * as protobuf from 'protobufjs';
+import { LevelLoader } from '@grab/level-loader/LevelLoader';
 import { inflate } from 'pako';
-import { LevelLoader } from '../../../src/assets/LevelLoader.js';
+import * as protobuf from 'protobufjs';
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/examples/jsm//exporters/GLTFExporter.js';
+import { levelRoots } from '../../../src/assets/levelRoots.js';
+import { FreeControls } from './free_controls.js';
 
-import { createApp } from 'vue';
 import App from '@/App.vue';
 import { useUserStore } from '@/stores/user';
 import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
+import { createApp } from 'vue';
 
 import ToastNotifier from '../../../src/components/ToastNotifier.vue';
 
-import { SetIsCreatorRequest } from '../../../src/requests/roles/SetIsCreatorRequest.js';
-import { GetLevelDetailsRequest } from '../../../src/requests/levels/GetLevelDetailsRequest.js';
-import { GetLevelBrowserRequest } from '../../../src/requests/lists/GetLevelBrowserRequest.js';
-import { SetLevelTagsRequest } from '../../../src/requests/levels/SetLevelTagsRequest.js';
-import { RemoveLevelFromVerificationQueueRequest } from '../../../src/requests/levels/RemoveLevelFromVerificationQueueRequest.js';
-import { HideLevelRequest } from '../../../src/requests/levels/HideLevelRequest.js';
-import { ModerationActionRequest } from '../../../src/requests/users/ModerationActionRequest.js';
-import { ResetReportsRequest } from '../../../src/requests/users/ResetReportsRequest.js';
 import { ApproveLevelRequest } from '../../../src/requests/levels/ApproveLevelRequest.js';
-import { GetLevelReportInfoRequest } from '../../../src/requests/levels/GetLevelReportInfoRequest.js';
-import { GetLevelStatisticsRequest } from '../../../src/requests/levels/GetLevelStatisticsRequest.js';
-import { SetUserFavoritesRequest } from '../../../src/requests/users/SetUserFavoritesRequest.js';
-import { RemoveUserFavoritesRequest } from '../../../src/requests/users/RemoveUserFavoritesRequest.js';
-import { ReportLevelRequest } from '../../../src/requests/levels/ReportLevelRequest.js';
-import { GetLevelLeaderboardRequest } from '../../../src/requests/levels/GetLevelLeaderboardRequest.js';
-import { GetLevelReplayRequest } from '../../../src/requests/levels/GetLevelReplayRequest.js';
-import { RemoveLevelRecordRequest } from '../../../src/requests/levels/RemoveLevelRecordRequest.js';
 import { DownloadLevelRequest } from '../../../src/requests/levels/DownloadLevelRequest.js';
 import { GetBestTimeReplayRequest } from '../../../src/requests/levels/GetBestTimeReplayRequest.js';
+import { GetLevelDetailsRequest } from '../../../src/requests/levels/GetLevelDetailsRequest.js';
+import { GetLevelLeaderboardRequest } from '../../../src/requests/levels/GetLevelLeaderboardRequest.js';
+import { GetLevelReplayRequest } from '../../../src/requests/levels/GetLevelReplayRequest.js';
+import { GetLevelReportInfoRequest } from '../../../src/requests/levels/GetLevelReportInfoRequest.js';
+import { GetLevelStatisticsRequest } from '../../../src/requests/levels/GetLevelStatisticsRequest.js';
+import { HideLevelRequest } from '../../../src/requests/levels/HideLevelRequest.js';
+import { RemoveLevelFromVerificationQueueRequest } from '../../../src/requests/levels/RemoveLevelFromVerificationQueueRequest.js';
+import { RemoveLevelRecordRequest } from '../../../src/requests/levels/RemoveLevelRecordRequest.js';
+import { ReportLevelRequest } from '../../../src/requests/levels/ReportLevelRequest.js';
+import { SetLevelTagsRequest } from '../../../src/requests/levels/SetLevelTagsRequest.js';
+import { GetLevelBrowserRequest } from '../../../src/requests/lists/GetLevelBrowserRequest.js';
+import { SetIsCreatorRequest } from '../../../src/requests/roles/SetIsCreatorRequest.js';
+import { ModerationActionRequest } from '../../../src/requests/users/ModerationActionRequest.js';
+import { RemoveUserFavoritesRequest } from '../../../src/requests/users/RemoveUserFavoritesRequest.js';
+import { ResetReportsRequest } from '../../../src/requests/users/ResetReportsRequest.js';
+import { SetUserFavoritesRequest } from '../../../src/requests/users/SetUserFavoritesRequest.js';
 
 import imageStampOk from '../../../src/assets/icons/checkmark.svg';
 import imageReport from '../../../src/assets/icons/report.svg';
@@ -70,7 +70,7 @@ async function init() {
 	setupEvents();
 	setupToast();
 
-	if (!window._levelLoader) window._levelLoader = new LevelLoader();
+	if (!window._levelLoader) window._levelLoader = new LevelLoader(levelRoots);
 
 	THREE.ColorManagement.enabled = true;
 
@@ -291,7 +291,9 @@ async function init() {
 			submitTagsButton.innerHTML = 'Submit Tags';
 			tagMenuInner.appendChild(submitTagsButton);
 			submitTagsButton.addEventListener('click', async () => {
-				levelUserTags = tagCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.name.split('-')[1]);
+				levelUserTags = tagCheckboxes
+					.filter((checkbox) => checkbox.checked)
+					.map((checkbox) => checkbox.name.split('-')[1]);
 				let success = await SetLevelTagsRequest(levelIdentifier, is_verified ? ['ok'] : [], levelUserTags);
 				if (success) {
 					tagMenu.style.display = 'none';
@@ -320,16 +322,16 @@ async function init() {
 
 			scene.traverse((node) => {
 				if (node instanceof THREE.Mesh) {
-					if (node.isTrigger) {
+					if (node.userData.isTrigger) {
 						node.visible = showTriggers;
 					}
-					if (node.isCode) {
+					if (node.userData.isGASM) {
 						node.visible = showCode;
 					}
-					if (node.isSound) {
+					if (node.userData.isSound) {
 						node.visible = showSound;
 					}
-					if (node.isLightNode) {
+					if (node.userData.isLight) {
 						node.visible = showLight;
 					}
 				}
@@ -444,7 +446,9 @@ async function init() {
 			const reportTitle = document.getElementById('reportsTitle');
 			reportTitle.innerText += `${reports_data.reported_score} (${reports_data.reported_count})`;
 			const reports = document.getElementById('reports');
-			const reports_data_filtered = Object.entries(reports_data).filter(([key]) => key.includes('reported_score_'));
+			const reports_data_filtered = Object.entries(reports_data).filter(([key]) =>
+				key.includes('reported_score_'),
+			);
 			for (const report of reports_data_filtered) {
 				reports.innerHTML += `${report[0].slice(15)}:${report[1]}<br>`;
 			}
@@ -608,9 +612,12 @@ async function init() {
 		const slider = document.getElementById('animation-controls');
 		slider.style.display = 'flex';
 		for (let object of level.nodes.animated) {
-			let animation = object.animation;
+			let animation = object.userData.animation;
+			if (!animation) continue;
 			const animationFrames = animation.frames;
-			if (parseInt(document.getElementById('time-slider').max) < animationFrames[animationFrames.length - 1].time) {
+			if (
+				parseInt(document.getElementById('time-slider').max) < animationFrames[animationFrames.length - 1].time
+			) {
 				document.getElementById('time-slider').max = `${animationFrames[animationFrames.length - 1].time}`;
 			}
 		}
@@ -722,18 +729,24 @@ async function init() {
 	if (statisticsData) {
 		var totalFinishedLabel = document.getElementById('total finished count');
 		totalFinishedLabel.innerHTML =
-			'total finished: <b>' + statisticsData.total_finished_count + ' / ' + statisticsData.total_played_count + '</b>';
+			'total finished: <b>' +
+			statisticsData.total_finished_count +
+			' / ' +
+			statisticsData.total_played_count +
+			'</b>';
 
 		var playersFinishedLabel = document.getElementById('players finished count');
 		playersFinishedLabel.innerHTML =
 			'players finished: <b>' + statisticsData.finished_count + ' / ' + statisticsData.played_count + '</b>';
 
 		var playersLikedLabel = document.getElementById('players liked count');
-		playersLikedLabel.innerHTML = 'players liked: <b>' + statisticsData.liked_count + ' / ' + statisticsData.rated_count + '</b>';
+		playersLikedLabel.innerHTML =
+			'players liked: <b>' + statisticsData.liked_count + ' / ' + statisticsData.rated_count + '</b>';
 
 		var timeLabel = document.getElementById('average time');
 		statisticsData.average_time
-			? (timeLabel.innerHTML = 'average time: <b>' + Math.round(statisticsData.average_time * 100) / 100 + 's</b>')
+			? (timeLabel.innerHTML =
+					'average time: <b>' + Math.round(statisticsData.average_time * 100) / 100 + 's</b>')
 			: (timeLabel.innerHTML = 'average time: <b>N/a</b>');
 	}
 
@@ -1214,7 +1227,8 @@ function buildLeaderboardCell(entry, decimals) {
 			if (removedTimes[i][0] === entry.user_id) {
 				removedTimes[i][1].classList.remove('leaderboard-row-removed');
 				removedTimes.splice(i, 1);
-				document.getElementById('applyLeaderboardModifications').style.display = removedTimes.length > 0 ? 'block' : 'none';
+				document.getElementById('applyLeaderboardModifications').style.display =
+					removedTimes.length > 0 ? 'block' : 'none';
 				return;
 			}
 		}
@@ -1328,18 +1342,22 @@ async function playReplay(replayKey) {
 						const ny = position.y || y;
 						const nz = -position.z || z;
 
-						(r = 0.5), (g = 0.5), (b = 1);
+						((r = 0.5), (g = 0.5), (b = 1));
 						const nd = new THREE.Vector3(x, y, z).distanceTo({ x: nx, y: ny, z: nz });
-						const cd = new THREE.Vector3(nx, ny, nz).distanceTo({ x: cx, y: cy, z: cz });
+						const cd = new THREE.Vector3(nx, ny, nz).distanceTo({
+							x: cx,
+							y: cy,
+							z: cz,
+						});
 						if (didRespawn || (nd > 1 && cd < 2)) {
-							(r = 0.3), (g = 0), (b = 0);
+							((r = 0.3), (g = 0), (b = 0));
 							didRespawn = !didRespawn;
 							attemptStart = colors.length;
 						}
 
 						points.push(nx, ny, nz);
 						colors.push(r, g, b);
-						(x = nx), (y = ny), (z = nz);
+						((x = nx), (y = ny), (z = nz));
 					}
 				}
 				trackRoute();

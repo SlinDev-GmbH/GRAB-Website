@@ -1,21 +1,21 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
-import NavBar from './NavBar.vue';
-import LevelTitle from './LevelTitle.vue';
-import UserTitle from './UserTitle.vue';
-import ScrollList from './ScrollList.vue';
-import LoginButton from './LoginButton.vue';
 import CurrencyInfo from './CurrencyInfo.vue';
 import FeaturedLevels from './FeaturedLevels.vue';
+import LegalTerms from './LegalTerms.vue';
 import LevelDifficultySortingControls from './LevelDifficultySortingControls.vue';
 import LevelTagSortingControls from './LevelTagSortingControls.vue';
-import LegalTerms from './LegalTerms.vue';
-import ScrollToTop from './ScrollToTop.vue';
-import UserStats from './UserStats.vue';
-import UserLogs from './UserLogs.vue';
+import LevelTitle from './LevelTitle.vue';
+import LoginButton from './LoginButton.vue';
 import LogViewer from './LogViewer.vue';
+import NavBar from './NavBar.vue';
+import ScrollList from './ScrollList.vue';
+import ScrollToTop from './ScrollToTop.vue';
+import UserLogs from './UserLogs.vue';
+import UserStats from './UserStats.vue';
+import UserTitle from './UserTitle.vue';
 
 export default {
 	components: {

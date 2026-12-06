@@ -1,11 +1,11 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import DropDown from './DropDown.vue';
 
-import { GiftCosmeticRequest } from '../requests/users/GiftCosmeticRequest.js';
 import { GetShopProductsRequest } from '../requests/shop/GetShopProductsRequest.js';
+import { GiftCosmeticRequest } from '../requests/users/GiftCosmeticRequest.js';
 
 export default {
 	components: {

@@ -1,6 +1,6 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import { GetLevelBrowserRequest } from '../requests/lists/GetLevelBrowserRequest';
 import ScrollList from './ScrollList.vue';
@@ -280,7 +280,9 @@ export default {
 	aspect-ratio: 512 / 288;
 	border-radius: 15px;
 	box-shadow: 0 0 0 #0005;
-	transition: box-shadow 0.1s linear, transform 0.2s ease;
+	transition:
+		box-shadow 0.1s linear,
+		transform 0.2s ease;
 	cursor: pointer;
 	transform: scale(1);
 }

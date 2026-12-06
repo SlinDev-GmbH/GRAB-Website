@@ -1,9 +1,25 @@
 {
 	"$schema": "https://json.schemastore.org/prettierrc",
+	"plugins": ["prettier-plugin-organize-imports"],
 	"semi": true,
 	"tabWidth": 4,
 	"useTabs": true,
 	"singleQuote": true,
-	"printWidth": 140,
-	"trailingComma": "all"
+	"printWidth": 120,
+	"trailingComma": "all",
+	"overrides": [
+		{
+			"files": ["*.vue", "*.html"],
+			"options": {
+				"printWidth": 140
+			}
+		},
+		{
+			"files": ["*.yaml", "*.yml"],
+			"options": {
+				"tabWidth": 2,
+				"useTabs": false
+			}
+		}
+	]
 }

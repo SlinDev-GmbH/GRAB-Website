@@ -116,7 +116,10 @@ class Player {
 			model.name = targetname;
 			model.grab_type = itemtype;
 
-			model = this.setupAttachments(model, item.attachment_point ? itemtype + '/' + item.attachment_point : itemtype);
+			model = this.setupAttachments(
+				model,
+				item.attachment_point ? itemtype + '/' + item.attachment_point : itemtype,
+			);
 
 			this.HandleModelToScene(model, itemtype);
 

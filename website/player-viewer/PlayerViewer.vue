@@ -1,16 +1,16 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 import * as THREE from 'three';
-import { OrbitControls } from '../src/assets/OrbitContols.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { OrbitControls } from '../src/assets/OrbitContols.js';
 
+import MeshUtils from '../src/assets/MeshUtils.js';
+import { Player } from '../src/assets/Player.js';
+import LegalTerms from '../src/components/LegalTerms.vue';
 import { GetShopItemsRequest } from '../src/requests/shop/GetShopItemsRequest.js';
 import { GetUserInfoRequest } from '../src/requests/users/GetUserInfoRequest.js';
-import { Player } from '../src/assets/Player.js';
 import PlayerToolsContent from './components/PlayerToolsContent.vue';
-import LegalTerms from '../src/components/LegalTerms.vue';
-import MeshUtils from '../src/assets/MeshUtils.js';
 
 /* LIST
 Future:

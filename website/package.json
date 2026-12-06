@@ -1,33 +1,30 @@
 {
-	"name": "grab-level-browser",
-	"version": "0.0.0",
+	"name": "@grab/website",
+	"version": "0.1.0",
 	"private": true,
+	"type": "module",
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
 		"preview": "vite preview",
 		"host": "vite --host",
-		"lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
-		"format": "prettier --write src/"
+		"typecheck": "vue-tsc --noEmit"
 	},
 	"dependencies": {
 		"pako": "^2.1.0",
-		"pinia": "^2.0.32",
-		"pinia-plugin-persistedstate": "^3.1.0",
-		"protobufjs": "^7.2.5",
-		"three": "^0.157.0",
-		"vue": "^3.4.30",
-		"vue-router": "^4.1.6"
+		"pinia": "^3.0.4",
+		"pinia-plugin-persistedstate": "^4.7.1",
+		"protobufjs": "^8.6.4",
+		"three": "^0.159.0",
+		"vue": "^3.5.38",
+		"vue-router": "^5.1.0"
 	},
 	"devDependencies": {
-		"@rushstack/eslint-patch": "^1.2.0",
-		"@vitejs/plugin-vue": "^4.0.0",
-		"@vue/eslint-config-prettier": "^7.1.0",
-		"eslint": "^8.34.0",
-		"eslint-plugin-vue": "^9.9.0",
-		"postcss-nesting": "^13.0.1",
-		"prettier": "^2.8.4",
-		"vite": "^4.1.4",
-		"vite-plugin-mkcert": "^1.14.0"
+		"@types/three": "^0.159.0",
+		"@vitejs/plugin-vue": "^6.0.7",
+		"esbuild": "^0.28.1",
+		"postcss-nesting": "^14.0.0",
+		"vite-plugin-mkcert": "^2.1.0",
+		"vue-tsc": "^3.3.5"
 	}
 }

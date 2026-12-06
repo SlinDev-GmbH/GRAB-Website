@@ -1,0 +1,8 @@
+packages:
+  - website
+  - packages/*
+
+allowBuilds:
+  esbuild: true
+  protobufjs: true
+  vue-demi: true

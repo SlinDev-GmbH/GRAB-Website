@@ -1,0 +1,10 @@
+*.vert
+*.frag
+*.gltf
+
+**/dist
+**/node_modules
+
+pnpm-lock.yaml
+
+**/fonts/Roboto_Regular.json

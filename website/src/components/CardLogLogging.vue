@@ -1,9 +1,9 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
-import { GetLogRequest } from '../requests/logging/GetLogRequest';
 import { DeleteLogRequest } from '../requests/logging/DeleteLogRequest';
+import { GetLogRequest } from '../requests/logging/GetLogRequest';
 
 export default {
 	props: {

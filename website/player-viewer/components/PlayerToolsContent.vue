@@ -1,7 +1,7 @@
 <script>
+import ColorPallete from './ColorPallete.vue';
 import CosmeticCard from './CosmeticCard.vue';
 import NavBar from './NavBar.vue';
-import ColorPallete from './ColorPallete.vue';
 
 import * as THREE from 'three';
 

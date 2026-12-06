@@ -1,6 +1,6 @@
 <script>
-import { GetLevelCountRequest } from '../requests/lists/GetLevelCountRequest.js';
 import { useUserStore } from '@/stores/user';
+import { GetLevelCountRequest } from '../requests/lists/GetLevelCountRequest.js';
 
 export default {
 	props: {

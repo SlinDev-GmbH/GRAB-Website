@@ -1,10 +1,10 @@
-import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
+import { createApp } from 'vue';
 
+import App from './App.vue';
 import * as config from './configuration';
 import router from './router';
-import App from './App.vue';
 
 import './assets/main.css';
 

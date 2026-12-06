@@ -1,6 +1,6 @@
 <script>
-import { mapState } from 'pinia';
 import { useUserStore } from '@/stores/user';
+import { mapState } from 'pinia';
 
 import ReportModerationTools from './ReportModerationTools.vue';
 import UserModerationTools from './UserModerationTools.vue';
@@ -138,7 +138,9 @@ export default {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	transition: box-shadow 0.3s linear, transform 0.3s ease;
+	transition:
+		box-shadow 0.3s linear,
+		transform 0.3s ease;
 	cursor: pointer;
 	transform: scale(1);
 }
