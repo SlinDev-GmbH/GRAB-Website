@@ -1,54 +1,98 @@
-function escapeHTML(unsafe) {
+type Ctx = EventContext<
+	{
+		GRAB_IMAGES_SERVER_URL: string;
+		LEVEL_STATISTICS: DurableObjectNamespace;
+		LEVEL_DB: KVNamespace;
+		ASSETS: Fetcher;
+	},
+	never,
+	Record<string, unknown>
+>;
+
+interface LevelInfo {
+	identifier?: string;
+	title?: string;
+	creators?: string[];
+	description?: string;
+	tags?: string[];
+
+	queued_for_verification?: boolean;
+	verification_time?: number;
+
+	creation_timestamp: number;
+	update_timestamp: number;
+
+	statistics?: {
+		time?: number;
+	};
+
+	images?: {
+		thumb?: {
+			key?: string;
+			width?: number;
+			height?: number;
+		};
+	};
+}
+
+interface LevelStatistics {
+	total_played_count?: number;
+	played_count?: number;
+	finished_count?: number;
+}
+
+function escapeHTML(unsafe: string | undefined) {
 	return String(unsafe ?? '').replace(
+		// eslint-disable-next-line no-control-regex
 		/[\u0000-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u00FF]/g,
 		(c) => '&#' + ('000' + c.charCodeAt(0)).slice(-4) + ';',
 	);
 }
 
-async function getLevelStatsInfo(context, levelInfo) {
+async function getLevelStatsInfo(context: Ctx, levelInfo: LevelInfo) {
 	if (!levelInfo.identifier) return null;
 
 	try {
-		let levelStatsObjectID = context.env.LEVEL_STATISTICS.idFromName('level_stats:' + levelInfo.identifier);
-		let statsObject = await context.env.LEVEL_STATISTICS.get(levelStatsObjectID);
+		const levelStatsObjectID = context.env.LEVEL_STATISTICS.idFromName('level_stats:' + levelInfo.identifier);
+		const statsObject = context.env.LEVEL_STATISTICS.get(levelStatsObjectID);
 
-		let statsInfoRequest = new Request('https://durableobject/get_info', { method: 'GET' });
-		let statsInfoResponse = await statsObject.fetch(statsInfoRequest);
+		const statsInfoRequest = new Request('https://durableobject/get_info', { method: 'GET' });
+		const statsInfoResponse = await statsObject.fetch(statsInfoRequest);
 		if (!statsInfoResponse.ok) return null;
 
-		return await statsInfoResponse.json();
+		return await statsInfoResponse.json<LevelStatistics>();
 	} catch (error) {
 		console.warn('Failed to fetch level stats info', error);
 		return null;
 	}
 }
 
-function getVerifiedStatus(levelInfo) {
-	if (levelInfo.tags?.includes?.('ok')) return 'yes';
+function getVerifiedStatus(levelInfo: LevelInfo) {
+	if (levelInfo.tags?.includes('ok')) return 'yes';
 	if (levelInfo.queued_for_verification === true) return 'queued';
 	return null;
 }
 
-function formatTime(value) {
+function formatTime(value: number | undefined) {
 	const time = Number(value);
 	if (!Number.isFinite(time)) return null;
 
 	return Math.round(time * 100) / 100 + 's';
 }
 
-export async function onRequest(context) {
+export async function onRequest(context: Ctx) {
 	const { url } = context.request;
 	const finalURL = new URL(url);
 
-	let levelID = finalURL.searchParams.get('level');
+	const levelID = finalURL.searchParams.get('level');
 	if (levelID) {
-		let levelIDComponents = levelID.split(':');
+		const levelIDComponents = levelID.split(':');
 		if (levelIDComponents.length >= 2) {
 			const lookupString = 'level_info:' + levelIDComponents[0] + ':' + levelIDComponents[1];
-			const levelInfo = await context.env.LEVEL_DB.get(lookupString, { type: 'json' });
+			const levelInfo = await context.env.LEVEL_DB.get<LevelInfo>(lookupString, { type: 'json' });
 
 			if (levelInfo) {
-				let statsInfoResponseJson = await getLevelStatsInfo(context, levelInfo);
+				const statsInfoResponseJson = await getLevelStatsInfo(context, levelInfo);
 
 				const lookupFile = new URL(context.request.url);
 				lookupFile.pathname = '/levels/viewer/';
@@ -78,16 +122,19 @@ export async function onRequest(context) {
 				if (averageTime) metaDescription += 'average time: ' + averageTime + '\n';
 
 				if (statsInfoResponseJson) {
-					if ('total_played_count' in statsInfoResponseJson && statsInfoResponseJson.total_played_count > 0) {
+					if (
+						'total_played_count' in statsInfoResponseJson &&
+						(statsInfoResponseJson.total_played_count ?? 0) > 0
+					) {
 						metaDescription += 'Plays: ' + statsInfoResponseJson.total_played_count;
 
 						if (
 							'played_count' in statsInfoResponseJson &&
 							'finished_count' in statsInfoResponseJson &&
-							statsInfoResponseJson.played_count > 0
+							(statsInfoResponseJson.played_count ?? 0) > 0
 						) {
 							const difficulty =
-								statsInfoResponseJson.finished_count / statsInfoResponseJson.played_count;
+								(statsInfoResponseJson.finished_count ?? 0) / (statsInfoResponseJson.played_count ?? 0);
 							if (metaDescription.length > 0) metaDescription += '\n';
 							metaDescription += 'Difficulty: ';
 							if (difficulty < 0.01) {
@@ -119,7 +166,7 @@ export async function onRequest(context) {
 				assetText = assetText.replace('__PAGE_PREVIEW_IMAGE_WIDTH__', escapeHTML(levelThumbWidth));
 				assetText = assetText.replace('__PAGE_PREVIEW_IMAGE_HEIGHT__', escapeHTML(levelThumbHeight));
 
-				let response = new Response(assetText, {
+				const response = new Response(assetText, {
 					status: 200,
 					headers: asset.headers,
 				});

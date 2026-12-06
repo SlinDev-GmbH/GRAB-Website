@@ -1,7 +1,7 @@
 {
 	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
-		"types": ["node"]
+		"types": ["node", "@cloudflare/workers-types"]
 	},
-	"include": ["eslint.config.ts", "scripts/**/*.ts", "functions/**/*.js"]
+	"include": ["eslint.config.ts", "scripts/**/*.ts", "functions/**/*.ts"]
 }
