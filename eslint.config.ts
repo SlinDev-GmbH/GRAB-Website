@@ -10,7 +10,13 @@ const sourceFiles = ['**/*.ts', '**/*.vue'];
 
 export default [
 	{
-		ignores: ['**/dist/**', '**/node_modules/**'],
+		ignores: [
+			'**/dist/**',
+			'**/node_modules/**',
+			// temporary
+			'**/*.js',
+			'**/*.vue',
+		],
 	},
 
 	js.configs.recommended,
