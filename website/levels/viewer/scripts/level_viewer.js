@@ -79,6 +79,7 @@ async function init() {
 		preserveDrawingBuffer: true,
 	});
 	renderer.setSize(window.innerWidth, window.innerHeight);
+	renderer.setPixelRatio(window.devicePixelRatio);
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.setClearColor(new THREE.Color(143.0 / 255.0, 182.0 / 255.0, 221.0 / 255.0), 1.0);
 	renderer.setAnimationLoop(animation);
