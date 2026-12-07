@@ -1,6 +1,6 @@
 import { LevelNodeLight, LevelNodeLightType } from '@grab/level-format/proto';
 import { DataTexture, FloatType, MathUtils, Quaternion, RGBAFormat, Vector3 } from 'three';
-import { LevelNodeObject } from './levelNodes';
+import { LevelNodeObject } from './LevelLoader';
 
 export interface LightData {
 	object: LevelNodeObject<LevelNodeLight>;

@@ -2,9 +2,9 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
+import { load_root } from '@grab/level-format/root.js';
 import { LevelLoader } from '@grab/level-loader/LevelLoader';
 import * as THREE from 'three';
-import { levelRoots } from '../lib/levelRoots.js';
 
 import { DownloadPrefabRequest } from '../requests/prefabs/DownloadPrefabRequest.js';
 import { PrefabBlockRequest } from '../requests/prefabs/PrefabBlockRequest.js';
@@ -65,7 +65,7 @@ export default {
 			const prefabs = [];
 
 			if (!window._levelLoader)
-				window._levelLoader = new LevelLoader(levelRoots, {
+				window._levelLoader = new LevelLoader(load_root(), {
 					sky: false,
 					lights: true,
 					text: true,

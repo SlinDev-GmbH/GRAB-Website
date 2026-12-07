@@ -10,7 +10,7 @@ export interface Level {
 	tags?: string[];
 	defaultSpawnPointID?: number;
 	unlisted?: boolean;
-	showReplays?: boolean; // true
+	showReplays?: boolean;
 	disablePracticeMode?: boolean;
 }
 
@@ -29,14 +29,14 @@ export interface Quaternion {
 	x?: number;
 	y?: number;
 	z?: number;
-	w?: number; // 1
+	w?: number;
 }
 
 export interface Color {
 	r?: number;
 	g?: number;
 	b?: number;
-	a?: number; // 1
+	a?: number;
 }
 
 export interface AmbienceSettings {
@@ -75,7 +75,7 @@ export enum LevelNodeShape {
 	GASM = 7,
 	LIGHT = 8,
 	__END_OF_SPECIAL_PARTS__ = 9,
-	CUBE = 1000, // default
+	CUBE = 1000,
 	SPHERE = 1001,
 	CYLINDER = 1002,
 	PYRAMID = 1003,
@@ -142,7 +142,7 @@ export enum InterpolationType {
 
 export interface LevelNodeGroup {
 	position?: Vector;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
 	childNodes?: LevelNode[];
 	name?: string;
@@ -154,21 +154,21 @@ export interface LevelNodeGroup {
 export interface LevelNodeStart {
 	position?: Vector;
 	rotation?: Quaternion;
-	radius?: number; // 0.5
-	name?: string; // "start0"
+	radius?: number;
+	name?: string;
 	isHidden?: boolean;
 }
 
 export interface LevelNodeFinish {
 	position?: Vector;
-	radius?: number; // 0.5
+	radius?: number;
 }
 
 export interface LevelNodeStatic {
 	shape?: LevelNodeShape;
 	material?: LevelNodeMaterial;
 	position?: Vector;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
 	color1?: Color;
 	isNeon?: boolean;
@@ -182,27 +182,27 @@ export interface LevelNodeStatic {
 	specularBrightness?: number;
 	isAdditive?: boolean;
 	pattern?: LevelNodePattern;
-	patternScale?: number; // 1
+	patternScale?: number;
 	patternRotation?: number;
 }
 
 export interface LevelNodeCrumbling {
 	shape?: LevelNodeShape;
-	material?: LevelNodeMaterial; // proto.LevelNodeMaterial.GRABBABLE_CRUMBLING
+	material?: LevelNodeMaterial;
 	position?: Vector;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
-	stableTime?: number; // 5
-	respawnTime?: number; // 5
+	stableTime?: number;
+	respawnTime?: number;
 	isLocal?: boolean;
 }
 
 export interface LevelNodeSign {
 	position?: Vector;
 	rotation?: Quaternion;
-	text?: string; // "Text"
-	scale?: number; // 1
-	color?: Color; // { r: 1, g: 1, b: 1 }
+	text?: string;
+	scale?: number;
+	color?: Color;
 	hideModel?: boolean;
 	weight?: LevelNodeSignSignFontWeight;
 	isNeon?: boolean;
@@ -211,9 +211,9 @@ export interface LevelNodeSign {
 export interface LevelNodeGravity {
 	mode?: LevelNodeGravityMode;
 	position?: Vector;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
-	direction?: Vector; // { x: 0, y: 1, z: 0 }
+	direction?: Vector;
 	hideParticles?: boolean;
 }
 
@@ -224,19 +224,19 @@ export interface LevelNodeLobbyTerminal {
 
 export interface LevelNodeParticleEmitter {
 	position?: Vector;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
-	particlesPerSecond?: number; // 10
-	lifeSpan?: Vector2; // { x: 1, y: 2 }
-	startColor?: Color; // { r: 1, g: 1, b: 1 }
+	particlesPerSecond?: number;
+	lifeSpan?: Vector2;
+	startColor?: Color;
 	endColor?: Color;
-	startSize?: Vector2; // { x: 1, y: 2 }
-	endSize?: Vector2; // { x: 0.5, y: 1 }
-	velocity?: Vector; // { x: 0.1, y: 0.1, z: 0.1 }
-	velocityMin?: Vector; // { x: -0.1, y: -0.1, z: -0.1 }
-	velocityMax?: Vector; // { x: 0.1, y: 0.1, z: 0.1 }
-	accelerationMin?: Vector; // { x: -0.1, y: -0.1, z: -0.1 }
-	accelerationMax?: Vector; // { x: 0.1, y: 0.1, z: 0.1 }
+	startSize?: Vector2;
+	endSize?: Vector2;
+	velocity?: Vector;
+	velocityMin?: Vector;
+	velocityMax?: Vector;
+	accelerationMin?: Vector;
+	accelerationMax?: Vector;
 }
 
 export interface TriggerSourceBasic {
@@ -253,14 +253,14 @@ export interface TriggerSourceHand {
 }
 
 export interface TriggerSource {
-	triggerSourceBasic?: TriggerSourceBasic; // undefined
-	triggerSourceBlockNames?: TriggerSourceBlockNames; // undefined
-	triggerSourceHand?: TriggerSourceHand; // undefined
+	triggerSourceBasic?: TriggerSourceBasic;
+	triggerSourceBlockNames?: TriggerSourceBlockNames;
+	triggerSourceHand?: TriggerSourceHand;
 }
 
 export interface TriggerTargetAnimation {
 	objectID?: number;
-	animationName?: string; // "idle"
+	animationName?: string;
 	loop?: boolean;
 	reverse?: boolean;
 	mode?: TriggerTargetAnimationMode;
@@ -286,8 +286,8 @@ export interface TriggerTargetLight {
 }
 
 export interface TriggerTargetSubLevel {
-	levelIdentifier?: string; // "29r46v7djliny6t4rzvq7:1654257963"
-	spawnPoint?: string; // "default"
+	levelIdentifier?: string;
+	spawnPoint?: string;
 }
 
 export interface TriggerTargetAmbience {
@@ -295,9 +295,9 @@ export interface TriggerTargetAmbience {
 	skyColor1?: Color;
 	sunAltitude?: number;
 	sunAzimuth?: number;
-	sunSize?: number; // 1
-	fogDensity?: number; // 1
-	changeDuration?: number; // 1
+	sunSize?: number;
+	fogDensity?: number;
+	changeDuration?: number;
 	interpolationType?: InterpolationType;
 	useAdvancedSunSettings?: boolean;
 	sunColor?: Color;
@@ -318,19 +318,19 @@ export interface TriggerTargetAmbience {
 }
 
 export interface TriggerTarget {
-	triggerTargetAnimation?: TriggerTargetAnimation; // undefined
-	triggerTargetSubLevel?: TriggerTargetSubLevel; // undefined
-	triggerTargetSound?: TriggerTargetSound; // undefined
+	triggerTargetAnimation?: TriggerTargetAnimation;
+	triggerTargetSubLevel?: TriggerTargetSubLevel;
+	triggerTargetSound?: TriggerTargetSound;
 	mode?: TriggerTargetMode;
-	triggerTargetAmbience?: TriggerTargetAmbience; // undefined
-	triggerTargetGASM?: TriggerTargetGASM; // undefined
-	triggerTargetLight?: TriggerTargetLight; // undefined
+	triggerTargetAmbience?: TriggerTargetAmbience;
+	triggerTargetGASM?: TriggerTargetGASM;
+	triggerTargetLight?: TriggerTargetLight;
 }
 
 export interface LevelNodeTrigger {
 	shape?: LevelNodeShape;
 	position?: Vector;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
 	isShared?: boolean;
 	triggerSources?: TriggerSource[];
@@ -338,7 +338,7 @@ export interface LevelNodeTrigger {
 }
 
 export interface SoundGeneratorParameters {
-	volume?: number; // 1
+	volume?: number;
 	waveType?: SoundGeneratorParametersWaveType;
 	envelopeAttack?: number;
 	envelopeSustain?: number;
@@ -366,12 +366,12 @@ export interface SoundGeneratorParameters {
 export interface LevelNodeSound {
 	position?: Vector;
 	parameters?: SoundGeneratorParameters;
-	name?: string; // 'sound0'
+	name?: string;
 	repeat?: boolean;
-	volume?: number; // 1
+	volume?: number;
 	startActive?: boolean;
 	rotation?: Quaternion;
-	maxRangeFactor?: number; // 1
+	maxRangeFactor?: number;
 }
 
 export interface LevelNodeGASM {
@@ -379,7 +379,7 @@ export interface LevelNodeGASM {
 	program?: ProgramData;
 	connections?: LevelNodeGASMConnection[];
 	startActive?: boolean;
-	scale?: Vector; // { x: 1, y: 1, z: 1 }
+	scale?: Vector;
 	rotation?: Quaternion;
 	isShared?: boolean;
 	lateUpdate?: boolean;
@@ -391,7 +391,7 @@ export interface LevelNodeLight {
 	type?: LevelNodeLightType;
 	color?: Color;
 	intensity?: number;
-	range?: number; // 1
+	range?: number;
 	angle?: number;
 	distanceFalloffShape?: number;
 	coneFalloffShape?: number;
@@ -405,36 +405,36 @@ export interface AnimationFrame {
 }
 
 export interface Animation {
-	name?: string; // 'idle'
+	name?: string;
 	frames?: AnimationFrame[];
 	direction?: AnimationDirection;
-	speed?: number; // 1
+	speed?: number;
 	interpolation?: AnimationInterpolation;
 }
 
 export interface LevelNode {
-	levelNodeStart?: LevelNodeStart; // undefined
-	levelNodeFinish?: LevelNodeFinish; // undefined
-	levelNodeStatic?: LevelNodeStatic; // undefined
-	levelNodeSign?: LevelNodeSign; // undefined
-	levelNodeCrumbling?: LevelNodeCrumbling; // undefined
+	levelNodeStart?: LevelNodeStart;
+	levelNodeFinish?: LevelNodeFinish;
+	levelNodeStatic?: LevelNodeStatic;
+	levelNodeSign?: LevelNodeSign;
+	levelNodeCrumbling?: LevelNodeCrumbling;
 	isLocked?: boolean;
-	levelNodeGroup?: LevelNodeGroup; // undefined
-	levelNodeGravity?: LevelNodeGravity; // undefined
-	levelNodeLobbyTerminal?: LevelNodeLobbyTerminal; // undefined
-	levelNodeTrigger?: LevelNodeTrigger; // undefined
-	levelNodeParticleEmitter?: LevelNodeParticleEmitter; // undefined
-	levelNodeSound?: LevelNodeSound; // undefined
-	levelNodeGASM?: LevelNodeGASM; // undefined
-	levelNodeLight?: LevelNodeLight; // undefined
+	levelNodeGroup?: LevelNodeGroup;
+	levelNodeGravity?: LevelNodeGravity;
+	levelNodeLobbyTerminal?: LevelNodeLobbyTerminal;
+	levelNodeTrigger?: LevelNodeTrigger;
+	levelNodeParticleEmitter?: LevelNodeParticleEmitter;
+	levelNodeSound?: LevelNodeSound;
+	levelNodeGASM?: LevelNodeGASM;
+	levelNodeLight?: LevelNodeLight;
 	animations?: Animation[];
 	activeAnimation?: number;
 }
 
 export interface OperandData {
 	type?: OperandDataType;
-	index?: number; // undefined
-	value?: number; // undefined
+	index?: number;
+	value?: number;
 }
 
 export interface InstructionData {
@@ -453,59 +453,48 @@ export interface LabelData {
 export interface ProgramData {
 	inputRegisters?: RegisterData[];
 	outputRegisters?: RegisterData[];
-	workingRegisters?: RegisterData[]; // [{ name: 'R0' }, { name: 'R1' }, { name: 'R2' }, { name: 'R3' }, { name: 'R4' }, { name: 'R5' }, { name: 'R6' }, { name: 'R7' }]
+	workingRegisters?: RegisterData[];
 	labels?: LabelData[];
 	instructions?: InstructionData[];
 	inoutRegisters?: RegisterData[];
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammablePositionData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableRotationData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableScaleData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableTriggerActive {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammablePlayerData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableSignData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableColorData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammablePhysicsData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableLightData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammablePlayerVariablesData {}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProgrammableLobbyVariablesData {}
 
 export interface ProgrammablePropertyData {
 	objectID?: number;
 	components?: ProgrammablePropertyDataComponent[];
-	position?: ProgrammablePositionData; // undefined
-	triggerActive?: ProgrammableTriggerActive; // undefined
-	rotation?: ProgrammableRotationData; // undefined
-	player?: ProgrammablePlayerData; // undefined
-	sign?: ProgrammableSignData; // undefined
-	color?: ProgrammableColorData; // undefined
-	scale?: ProgrammableScaleData; // undefined
-	physics?: ProgrammablePhysicsData; // undefined
-	light?: ProgrammableLightData; // undefined
-	playerVariables?: ProgrammablePlayerVariablesData; // undefined
-	lobbyVariables?: ProgrammableLobbyVariablesData; // undefined
+	position?: ProgrammablePositionData;
+	triggerActive?: ProgrammableTriggerActive;
+	rotation?: ProgrammableRotationData;
+	player?: ProgrammablePlayerData;
+	sign?: ProgrammableSignData;
+	color?: ProgrammableColorData;
+	scale?: ProgrammableScaleData;
+	physics?: ProgrammablePhysicsData;
+	light?: ProgrammableLightData;
+	playerVariables?: ProgrammablePlayerVariablesData;
+	lobbyVariables?: ProgrammableLobbyVariablesData;
 }
 
 export enum LevelNodeSignSignFontWeight {
@@ -549,7 +538,7 @@ export enum TriggerTargetAnimationMode {
 	STOP = 0,
 	START = 1,
 	TOGGLE = 2,
-	TOGGLE_REVERSE = 3, // default
+	TOGGLE_REVERSE = 3,
 	RESTART = 4,
 	RESET = 5,
 }
@@ -558,7 +547,7 @@ export enum TriggerTargetSoundMode {
 	STOP = 0,
 	START = 1,
 	TOGGLE = 2,
-	RESTART = 3, // default
+	RESTART = 3,
 	RESET = 4,
 }
 
@@ -566,7 +555,7 @@ export enum TriggerTargetGASMMode {
 	STOP = 0,
 	START = 1,
 	TOGGLE = 2,
-	RESTART = 3, // default
+	RESTART = 3,
 	RESET = 4,
 }
 
@@ -655,9 +644,9 @@ export enum InstructionDataType {
 }
 
 export interface ProgrammablePropertyDataComponent {
-	inputRegisterIndex?: number; // -1
-	outputRegisterIndex?: number; // -1
-	inoutRegisterIndex?: number; // -1
+	inputRegisterIndex?: number;
+	outputRegisterIndex?: number;
+	inoutRegisterIndex?: number;
 }
 
 export enum ConnectionType {

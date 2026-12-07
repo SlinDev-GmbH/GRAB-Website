@@ -5,7 +5,6 @@ import imageFavorite from '@/assets/icons/star_off.svg';
 import imageFavorited from '@/assets/icons/star_on.svg';
 import replayProto from '@/assets/proto/replay.proto?raw';
 import ToastNotifier from '@/components/ToastNotifier.vue';
-import { levelRoots } from '@/lib/levelRoots';
 import { ApproveLevelRequest } from '@/requests/levels/ApproveLevelRequest.js';
 import { DownloadLevelRequest } from '@/requests/levels/DownloadLevelRequest.js';
 import { GetBestTimeReplayRequest } from '@/requests/levels/GetBestTimeReplayRequest.js';
@@ -27,8 +26,8 @@ import { ResetReportsRequest } from '@/requests/users/ResetReportsRequest.js';
 import { SetUserFavoritesRequest } from '@/requests/users/SetUserFavoritesRequest.js';
 import { useUserStore } from '@/stores/user';
 import { LevelNodeStart } from '@grab/level-format/proto.js';
-import { LevelData, LevelLoader } from '@grab/level-loader/LevelLoader';
-import { LevelNodeObject } from '@grab/level-loader/levelNodes.js';
+import { load_root } from '@grab/level-format/root.js';
+import { LevelData, LevelLoader, LevelNodeObject } from '@grab/level-loader/LevelLoader';
 import { inflate } from 'pako';
 import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
@@ -230,7 +229,7 @@ async function init() {
 	// load level and scene
 
 	const formattedBuffer = new Uint8Array(responseBody);
-	window._levelLoader ??= new LevelLoader(levelRoots);
+	window._levelLoader ??= new LevelLoader(load_root());
 	window._levelLoader.config({
 		sky: true,
 		lights: true,

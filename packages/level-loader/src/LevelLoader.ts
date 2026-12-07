@@ -1,5 +1,5 @@
-import { isLevelNode, LevelNodeKey, LevelNodeTypeFor } from '@grab/level-format/nodes';
 import {
+	Animation,
 	Level,
 	LevelNode,
 	LevelNodeCrumbling,
@@ -20,7 +20,16 @@ import {
 	LevelNodeTrigger,
 } from '@grab/level-format/proto';
 import { Root } from '@grab/level-format/root';
+import {
+	isLevelNode,
+	LevelNodeKey,
+	LevelNodeTypeFor,
+	LevelNodeTypes,
+	LevelNodeWith,
+	LevelNodeWithAny,
+} from '@grab/level-format/util';
 import * as THREE from 'three';
+import { IUniform, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3 } from 'three';
 import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
 	ambienceFromProto,
@@ -68,12 +77,38 @@ import textureSoundURL from './assets/textures/sound.png';
 import textureSublevelTriggerURL from './assets/textures/sublevel_trigger.png';
 import textureTriggerURL from './assets/textures/trigger.png';
 import textureWoodURL from './assets/textures/wood.png';
-import { LevelNodeObject } from './levelNodes';
 import { Lights } from './Lights';
 import { TextLoader } from './TextLoader';
 
 let textureLoader: THREE.TextureLoader;
 let gltfLoader: GLTFLoader;
+
+// object type as created by the loader
+// - all of Object3D
+// - optionally Mesh excluding material
+// - shader material
+// - other custom properties
+// - is<Node>
+export type LevelNodeObject<T extends LevelNodeTypes = never> = Partial<Omit<Mesh, 'material' | keyof Object3D>> &
+	Object3D & {
+		material?: ShaderMaterial & {
+			uniforms: {
+				fogEnabled: IUniform<number>;
+				isSelected: IUniform<boolean>;
+			};
+		};
+		initialPosition: Vector3;
+		initialRotation: Quaternion;
+		userData: {
+			id: number;
+			node: [T] extends [never] ? LevelNodeWithAny : LevelNodeWith<T>;
+			animation?: Animation;
+			currentFrameIndex?: number;
+			update?: (delta: number) => void;
+		} & {
+			[K in LevelNodeKey as K extends `levelNode${infer S}` ? `is${S}` : K]?: boolean;
+		};
+	};
 
 export interface LevelData {
 	level: Level;
@@ -174,29 +209,15 @@ type ObjectMaterialsList = [
 	LevelNodeShaderMaterial, // light
 ];
 
-// protobuf root provider supplied by the consumer
-export interface RootProvider {
-	/** current root, includes injected modded types */
-	load(): Root;
-	/** vanilla root without modded types */
-	unmodded_root(): Root;
-}
-
-export function levelData(roots: RootProvider): LevelData {
-	const root = roots.load();
-
+export function levelData(root: Root): LevelData {
 	const level: LevelData = {
 		level: {},
 		root: root,
 		nodes: {
 			all: [],
 			animated: [],
-			material: Object.fromEntries(
-				Object.values(roots.unmodded_root().COD.Level.LevelNodeMaterial).map((value) => [value, []]),
-			),
-			shape: Object.fromEntries(
-				Object.values(roots.unmodded_root().COD.Level.LevelNodeShape).map((value) => [value, []]),
-			),
+			material: Object.fromEntries(Object.values(root.COD.Level.LevelNodeMaterial).map((value) => [value, []])),
+			shape: Object.fromEntries(Object.values(root.COD.Level.LevelNodeShape).map((value) => [value, []])),
 			defaultSpawn: undefined,
 			namedSpawns: {},
 			...(Object.fromEntries(
@@ -229,7 +250,6 @@ export function levelData(roots: RootProvider): LevelData {
 }
 
 class LevelLoader {
-	root: Root;
 	textLoader: TextLoader;
 	options: LevelConfig = {
 		sky: true,
@@ -252,7 +272,7 @@ class LevelLoader {
 	skyMaterial: THREE.ShaderMaterial = undefined!;
 
 	constructor(
-		private roots: RootProvider,
+		private root: Root,
 		options: Partial<LevelConfig> = {},
 	) {
 		this.config(options);
@@ -293,7 +313,7 @@ class LevelLoader {
 			this.objects[2]!.rotateX(Math.PI / 2); // start arrow
 		});
 
-		this.root = this.roots.load();
+		this.root = root;
 
 		const { materials, objectMaterials, skyMaterial } = buildMaterials(new Lights(), this.options);
 		this.materials = materials;
@@ -306,7 +326,7 @@ class LevelLoader {
 	}
 
 	async load(data: Uint8Array | Level): Promise<LevelData> {
-		const level = levelData(this.roots);
+		const level = levelData(this.root);
 
 		const { root, shapes, objects, materials, objectMaterials } = this;
 
@@ -415,7 +435,6 @@ class LevelLoader {
 			}
 			return clone;
 		};
-
 		const loadLevelNodes = (nodes: (LevelNode | undefined)[], parentNode: LevelNodeObject | THREE.Scene) => {
 			for (const node of nodes) {
 				if (!node || !isLevelNode(node)) continue;
@@ -767,7 +786,7 @@ class LevelLoader {
 
 					// Neon
 					if (
-						(node.levelNodeStatic.material ?? 0) === root.COD.Level.LevelNodeMaterial.DEFAULT_COLORED &&
+						(node.levelNodeStatic.material ?? 0) === LevelNodeMaterial.DEFAULT_COLORED &&
 						node.levelNodeStatic.isNeon
 					) {
 						material = objectMaterials[3];
@@ -777,7 +796,7 @@ class LevelLoader {
 					newMaterial.uniforms.colorTexture = material.uniforms.colorTexture;
 
 					// Pattern
-					if ((node.levelNodeStatic.material ?? 0) === root.COD.Level.LevelNodeMaterial.DEFAULT_COLORED) {
+					if ((node.levelNodeStatic.material ?? 0) === LevelNodeMaterial.DEFAULT_COLORED) {
 						const patternTexture = getPatternTexture(node.levelNodeStatic.pattern);
 						if (patternTexture) {
 							newMaterial.uniforms.colorTexture = {
@@ -814,8 +833,8 @@ class LevelLoader {
 
 					// Transparent
 					if (
-						((node.levelNodeStatic.material ?? 0) == root.COD.Level.LevelNodeMaterial.DEFAULT_COLORED ||
-							(node.levelNodeStatic.material ?? 0) == root.COD.Level.LevelNodeMaterial.LAVA) &&
+						((node.levelNodeStatic.material ?? 0) == LevelNodeMaterial.DEFAULT_COLORED ||
+							(node.levelNodeStatic.material ?? 0) == LevelNodeMaterial.LAVA) &&
 						node.levelNodeStatic.isTransparent
 					) {
 						newMaterial.transparent = true;
@@ -823,8 +842,8 @@ class LevelLoader {
 					}
 
 					if (
-						((node.levelNodeStatic.material ?? 0) == root.COD.Level.LevelNodeMaterial.DEFAULT_COLORED ||
-							(node.levelNodeStatic.material ?? 0) === root.COD.Level.LevelNodeMaterial.LAVA) &&
+						((node.levelNodeStatic.material ?? 0) == LevelNodeMaterial.DEFAULT_COLORED ||
+							(node.levelNodeStatic.material ?? 0) === LevelNodeMaterial.LAVA) &&
 						node.levelNodeStatic.color1
 					) {
 						newMaterial.uniforms.diffuseColor.value = [
@@ -870,7 +889,7 @@ class LevelLoader {
 								node.levelNodeStatic.color2.b ?? 0,
 								node.levelNodeStatic.color2.a ?? 0,
 							];
-							if (node.levelNodeStatic.material === root.COD.Level.LevelNodeMaterial.LAVA) {
+							if (node.levelNodeStatic.material === LevelNodeMaterial.LAVA) {
 								newMaterial.uniforms.isColoredLava.value = 1.0;
 							}
 						}

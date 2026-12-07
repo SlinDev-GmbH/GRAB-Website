@@ -102,4 +102,10 @@ export default [
 			'@typescript-eslint/no-unsafe-enum-comparison': 'off',
 		},
 	},
+	{
+		files: ['packages/level-format/src/proto.ts'],
+		rules: {
+			'@typescript-eslint/no-empty-object-type': 'off',
+		},
+	},
 ];
