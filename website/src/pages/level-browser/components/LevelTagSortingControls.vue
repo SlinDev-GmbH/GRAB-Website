@@ -1,6 +1,6 @@
 <script>
-import { GetLevelBrowserRequest } from '../requests/lists/GetLevelBrowserRequest';
-import DropDown from './DropDown.vue';
+import DropDown from '../../../components/DropDown.vue';
+import { GetLevelBrowserRequest } from '../../../requests/lists/GetLevelBrowserRequest';
 
 export default {
 	components: {

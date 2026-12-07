@@ -1,9 +1,9 @@
+import { levelRoots } from '@/lib/levelRoots.js';
 import { LevelLoader } from '@grab/level-loader/LevelLoader';
 import { inflate } from 'pako';
 import * as protobuf from 'protobufjs';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm//exporters/GLTFExporter.js';
-import { levelRoots } from '../../../src/assets/levelRoots.js';
 import { FreeControls } from './free_controls.js';
 
 import App from '@/App.vue';
@@ -12,32 +12,33 @@ import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import { createApp } from 'vue';
 
-import ToastNotifier from '../../../src/components/ToastNotifier.vue';
+import ToastNotifier from '@/components/ToastNotifier.vue';
 
-import { ApproveLevelRequest } from '../../../src/requests/levels/ApproveLevelRequest.js';
-import { DownloadLevelRequest } from '../../../src/requests/levels/DownloadLevelRequest.js';
-import { GetBestTimeReplayRequest } from '../../../src/requests/levels/GetBestTimeReplayRequest.js';
-import { GetLevelDetailsRequest } from '../../../src/requests/levels/GetLevelDetailsRequest.js';
-import { GetLevelLeaderboardRequest } from '../../../src/requests/levels/GetLevelLeaderboardRequest.js';
-import { GetLevelReplayRequest } from '../../../src/requests/levels/GetLevelReplayRequest.js';
-import { GetLevelReportInfoRequest } from '../../../src/requests/levels/GetLevelReportInfoRequest.js';
-import { GetLevelStatisticsRequest } from '../../../src/requests/levels/GetLevelStatisticsRequest.js';
-import { HideLevelRequest } from '../../../src/requests/levels/HideLevelRequest.js';
-import { RemoveLevelFromVerificationQueueRequest } from '../../../src/requests/levels/RemoveLevelFromVerificationQueueRequest.js';
-import { RemoveLevelRecordRequest } from '../../../src/requests/levels/RemoveLevelRecordRequest.js';
-import { ReportLevelRequest } from '../../../src/requests/levels/ReportLevelRequest.js';
-import { SetLevelTagsRequest } from '../../../src/requests/levels/SetLevelTagsRequest.js';
-import { GetLevelBrowserRequest } from '../../../src/requests/lists/GetLevelBrowserRequest.js';
-import { SetIsCreatorRequest } from '../../../src/requests/roles/SetIsCreatorRequest.js';
-import { ModerationActionRequest } from '../../../src/requests/users/ModerationActionRequest.js';
-import { RemoveUserFavoritesRequest } from '../../../src/requests/users/RemoveUserFavoritesRequest.js';
-import { ResetReportsRequest } from '../../../src/requests/users/ResetReportsRequest.js';
-import { SetUserFavoritesRequest } from '../../../src/requests/users/SetUserFavoritesRequest.js';
+import { ApproveLevelRequest } from '@/requests/levels/ApproveLevelRequest.js';
+import { DownloadLevelRequest } from '@/requests/levels/DownloadLevelRequest.js';
+import { GetBestTimeReplayRequest } from '@/requests/levels/GetBestTimeReplayRequest.js';
+import { GetLevelDetailsRequest } from '@/requests/levels/GetLevelDetailsRequest.js';
+import { GetLevelLeaderboardRequest } from '@/requests/levels/GetLevelLeaderboardRequest.js';
+import { GetLevelReplayRequest } from '@/requests/levels/GetLevelReplayRequest.js';
+import { GetLevelReportInfoRequest } from '@/requests/levels/GetLevelReportInfoRequest.js';
+import { GetLevelStatisticsRequest } from '@/requests/levels/GetLevelStatisticsRequest.js';
+import { HideLevelRequest } from '@/requests/levels/HideLevelRequest.js';
+import { RemoveLevelFromVerificationQueueRequest } from '@/requests/levels/RemoveLevelFromVerificationQueueRequest.js';
+import { RemoveLevelRecordRequest } from '@/requests/levels/RemoveLevelRecordRequest.js';
+import { ReportLevelRequest } from '@/requests/levels/ReportLevelRequest.js';
+import { SetLevelTagsRequest } from '@/requests/levels/SetLevelTagsRequest.js';
+import { GetLevelBrowserRequest } from '@/requests/lists/GetLevelBrowserRequest.js';
+import { SetIsCreatorRequest } from '@/requests/roles/SetIsCreatorRequest.js';
+import { ModerationActionRequest } from '@/requests/users/ModerationActionRequest.js';
+import { RemoveUserFavoritesRequest } from '@/requests/users/RemoveUserFavoritesRequest.js';
+import { ResetReportsRequest } from '@/requests/users/ResetReportsRequest.js';
+import { SetUserFavoritesRequest } from '@/requests/users/SetUserFavoritesRequest.js';
 
-import imageStampOk from '../../../src/assets/icons/checkmark.svg';
-import imageReport from '../../../src/assets/icons/report.svg';
-import imageFavorite from '../../../src/assets/icons/star_off.svg';
-import imageFavorited from '../../../src/assets/icons/star_on.svg';
+import imageStampOk from '@/assets/icons/checkmark.svg';
+import imageReport from '@/assets/icons/report.svg';
+import imageFavorite from '@/assets/icons/star_off.svg';
+import imageFavorited from '@/assets/icons/star_on.svg';
+import replayProto from '@/assets/proto/replay.proto?raw';
 
 // TODO: handle request fails
 
@@ -880,7 +881,7 @@ function showImageDialog(title, subtitle, options, onOk) {
 		}
 	}
 
-	if (!imagePreview.src.includes('../../../src/assets/preview_image_placeholder.png')) {
+	if (!imagePreview.src.includes('@/assets/preview_image_placeholder.png')) {
 		okButton.style.display = 'initial';
 		okButton.onclick = onClick;
 	}
@@ -1270,19 +1271,10 @@ function displayLeaderboardData(data) {
 }
 
 function loadReplayProto() {
-	return new Promise((resolve, reject) => {
-		if (replayRoot) {
-			resolve(replayRoot);
-		} else {
-			protobuf.load('/proto/replay.proto', function (err, root) {
-				if (err) reject(err);
-				if (root) {
-					replayRoot = root;
-					resolve(replayRoot);
-				}
-			});
-		}
-	});
+	if (!replayRoot) {
+		replayRoot = protobuf.parse(replayProto).root;
+	}
+	return Promise.resolve(replayRoot);
 }
 
 async function playReplay(replayKey) {

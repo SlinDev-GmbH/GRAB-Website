@@ -2,20 +2,20 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
-import CurrencyInfo from './CurrencyInfo.vue';
-import FeaturedLevels from './FeaturedLevels.vue';
-import LegalTerms from './LegalTerms.vue';
-import LevelDifficultySortingControls from './LevelDifficultySortingControls.vue';
-import LevelTagSortingControls from './LevelTagSortingControls.vue';
-import LevelTitle from './LevelTitle.vue';
-import LoginButton from './LoginButton.vue';
-import LogViewer from './LogViewer.vue';
-import NavBar from './NavBar.vue';
-import ScrollList from './ScrollList.vue';
-import ScrollToTop from './ScrollToTop.vue';
-import UserLogs from './UserLogs.vue';
-import UserStats from './UserStats.vue';
-import UserTitle from './UserTitle.vue';
+import LegalTerms from '../../components/LegalTerms.vue';
+import LoginButton from '../../components/LoginButton.vue';
+import NavBar from '../../components/NavBar.vue';
+import ScrollList from '../../components/ScrollList.vue';
+import CurrencyInfo from './components/CurrencyInfo.vue';
+import FeaturedLevels from './components/FeaturedLevels.vue';
+import LevelDifficultySortingControls from './components/LevelDifficultySortingControls.vue';
+import LevelTagSortingControls from './components/LevelTagSortingControls.vue';
+import LevelTitle from './components/LevelTitle.vue';
+import LogViewer from './components/LogViewer.vue';
+import ScrollToTop from './components/ScrollToTop.vue';
+import UserLogs from './components/UserLogs.vue';
+import UserStats from './components/UserStats.vue';
+import UserTitle from './components/UserTitle.vue';
 
 export default {
 	components: {
@@ -168,7 +168,7 @@ export default {
 
 <template>
 	<div id="level-browser">
-		<img v-if="showUserTitle && userID == '29sgp24f1uorbc6vq8d2k'" class="rick" src="../assets/rick_astley.webp" />
+		<img v-if="showUserTitle && userID == '29sgp24f1uorbc6vq8d2k'" class="rick" src="../../assets/rick_astley.webp" />
 		<header>
 			<div class="home-link-wrapper">
 				<CurrencyInfo v-if="isLoggedIn" />

@@ -1,5 +1,5 @@
 <script>
-import DifficultyCell from './DifficultyCell.vue';
+import DifficultyCell from '../../../components/DifficultyCell.vue';
 
 export default {
 	props: {
@@ -62,7 +62,7 @@ export default {
 					:height="this.item.images.thumb.height"
 				/>
 				<div v-if="item.statistics" class="plays">
-					<img src="./../assets/icons/person.svg" alt="plays: " />
+					<img src="../../../assets/icons/person.svg" alt="plays: " />
 					<span>{{ formattedPlays }}</span>
 				</div>
 			</div>

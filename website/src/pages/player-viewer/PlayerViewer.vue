@@ -1,15 +1,15 @@
 <script>
+import { OrbitControls } from '@/lib/OrbitContols.js';
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { OrbitControls } from '../src/assets/OrbitContols.js';
 
-import MeshUtils from '../src/assets/MeshUtils.js';
-import { Player } from '../src/assets/Player.js';
-import LegalTerms from '../src/components/LegalTerms.vue';
-import { GetShopItemsRequest } from '../src/requests/shop/GetShopItemsRequest.js';
-import { GetUserInfoRequest } from '../src/requests/users/GetUserInfoRequest.js';
+import LegalTerms from '@/components/LegalTerms.vue';
+import MeshUtils from '@/lib/MeshUtils.js';
+import { Player } from '@/lib/Player.js';
+import { GetShopItemsRequest } from '@/requests/shop/GetShopItemsRequest.js';
+import { GetUserInfoRequest } from '@/requests/users/GetUserInfoRequest.js';
 import PlayerToolsContent from './components/PlayerToolsContent.vue';
 
 /* LIST

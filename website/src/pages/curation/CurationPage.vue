@@ -2,14 +2,14 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
-import CurationControls from './CurationControls.vue';
-import DropDown from './DropDown.vue';
-import LegalTerms from './LegalTerms.vue';
-import LoginButton from './LoginButton.vue';
-import NewCurationButton from './NewCurationButton.vue';
-import RemoveCurationButton from './RemoveCurationButton.vue';
+import DropDown from '../../components/DropDown.vue';
+import LegalTerms from '../../components/LegalTerms.vue';
+import LoginButton from '../../components/LoginButton.vue';
+import CurationControls from './components/CurationControls.vue';
+import NewCurationButton from './components/NewCurationButton.vue';
+import RemoveCurationButton from './components/RemoveCurationButton.vue';
 
-import { GetCuratedListsRequest } from '../requests/curation/GetCuratedListsRequest';
+import { GetCuratedListsRequest } from '../../requests/curation/GetCuratedListsRequest';
 
 export default {
 	components: {
@@ -52,7 +52,7 @@ export default {
 	<div id="curation">
 		<header>
 			<a class="back-button" href="/levels">
-				<img src="./../assets/icons/back.svg" alt="back" />
+				<img src="../../assets/icons/back.svg" alt="back" />
 			</a>
 			<LoginButton />
 			<h1>Curated Level Lists</h1>

@@ -1,7 +1,7 @@
 <script>
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
-import { AddCuratedListRequest } from '../requests/curation/AddCuratedListRequest.js';
+import { AddCuratedListRequest } from '../../../requests/curation/AddCuratedListRequest.js';
 
 export default {
 	computed: {

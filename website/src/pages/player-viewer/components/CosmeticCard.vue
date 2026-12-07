@@ -1,7 +1,7 @@
 <script>
+import MeshUtils from '@/lib/MeshUtils';
+import { SGMLoader } from '@/lib/sgmLoader';
 import * as THREE from 'three';
-import MeshUtils from '../../src/assets/MeshUtils';
-import { SGMLoader } from '../../src/assets/sgmLoader';
 
 export default {
 	data() {

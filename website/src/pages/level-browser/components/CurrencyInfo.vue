@@ -2,7 +2,7 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
-import { GetUserCurrencyRequest } from '../requests/users/GetUserCurrencyRequest.js';
+import { GetUserCurrencyRequest } from '../../../requests/users/GetUserCurrencyRequest.js';
 
 export default {
 	data() {
@@ -48,7 +48,7 @@ export default {
 <template>
 	<div v-if="currencyData" class="currency-info">
 		<div>
-			<img src="./../assets/icon_coins.png" alt="Coin" />
+			<img src="../../../assets/icon_coins.png" alt="Coin" />
 			<div class="details">
 				<div class="currency">{{ formattedCoins }}</div>
 				<div class="total-tips">{{ formattedTips }}</div>

@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
-const StartPage = () => import('./components/StartPage.vue');
-const LevelBrowser = () => import('./components/LevelBrowser.vue');
-const PlayerViewer = () => import('../player-viewer/PlayerViewer.vue');
-const CurationPage = () => import('./components/CurationPage.vue');
+const StartPage = () => import('./pages/homepage/StartPage.vue');
+const LevelBrowser = () => import('./pages/level-browser/LevelBrowser.vue');
+const PlayerViewer = () => import('./pages/player-viewer/PlayerViewer.vue');
+const CurationPage = () => import('./pages/curation/CurationPage.vue');
 
 const routes = [
 	{ path: '/', component: StartPage },

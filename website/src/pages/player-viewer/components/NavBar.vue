@@ -1,5 +1,5 @@
 <script>
-import DropDown from '../../src/components/DropDown.vue';
+import DropDown from '@/components/DropDown.vue';
 
 export default {
 	data() {

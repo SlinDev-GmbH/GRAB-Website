@@ -1,10 +1,10 @@
 <script>
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
-import { AddToCuratedListRequest } from '../requests/curation/AddToCuratedListRequest.js';
-import { RemoveFromCuratedListRequest } from '../requests/curation/RemoveFromCuratedListRequest.js';
-import { GetLevelDetailsRequest } from '../requests/levels/GetLevelDetailsRequest.js';
-import { ListRequest } from '../requests/lists/ListRequest';
+import { AddToCuratedListRequest } from '../../../requests/curation/AddToCuratedListRequest.js';
+import { RemoveFromCuratedListRequest } from '../../../requests/curation/RemoveFromCuratedListRequest.js';
+import { GetLevelDetailsRequest } from '../../../requests/levels/GetLevelDetailsRequest.js';
+import { ListRequest } from '../../../requests/lists/ListRequest';
 import CurationLevelCard from './CurationLevelCard.vue';
 
 export default {

@@ -1,6 +1,6 @@
 <script>
-import { GetUserInfoRequest } from '../requests/users/GetUserInfoRequest';
-import { GetUserStatsRequest } from '../requests/users/GetUserStatsRequest';
+import { GetUserInfoRequest } from '../../../requests/users/GetUserInfoRequest';
+import { GetUserStatsRequest } from '../../../requests/users/GetUserStatsRequest';
 
 export default {
 	props: {
@@ -144,7 +144,7 @@ export default {
 		<div class="stat-card header-card">
 			<div class="user-info">
 				<span class="user-name">{{ user_name }}</span>
-				<img v-if="is_creator" title="Creator" alt="creator" class="creator-icon" src="./../assets/icons/checkmark.svg" />
+				<img v-if="is_creator" title="Creator" alt="creator" class="creator-icon" src="../../../assets/icons/checkmark.svg" />
 				<span v-if="is_moderator" title="Moderator" class="moderator-icon">M</span>
 				<span v-if="is_developer" title="Developer" class="developer-icon">D</span>
 				<span class="user-score">{{ format_number(Math.floor(stats.rating.total * 10) / 10) }}</span>

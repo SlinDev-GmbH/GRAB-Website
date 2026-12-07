@@ -27,7 +27,7 @@ export default {
 
 <template>
 	<button v-if="scrolledFar" class="scroll-to-top" @click="scrollToTop">
-		<img src="./../assets/icons/up.svg" alt="^" />
+		<img src="../../../assets/icons/up.svg" alt="^" />
 	</button>
 </template>
 

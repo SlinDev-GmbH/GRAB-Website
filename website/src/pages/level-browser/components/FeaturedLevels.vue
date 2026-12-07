@@ -2,8 +2,8 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
-import { GetLevelBrowserRequest } from '../requests/lists/GetLevelBrowserRequest';
-import ScrollList from './ScrollList.vue';
+import ScrollList from '../../../components/ScrollList.vue';
+import { GetLevelBrowserRequest } from '../../../requests/lists/GetLevelBrowserRequest';
 
 export default {
 	computed: {
@@ -134,7 +134,7 @@ export default {
 <template>
 	<div class="section-header">
 		<button v-if="loaded && this.currentSection !== this.featured" @click="this.handleBack">
-			<img src="./../assets/icons/back.svg" alt="back" />
+			<img src="../../../assets/icons/back.svg" alt="back" />
 		</button>
 		<h2 v-if="this.currentSection !== this.featured" class="section-title">
 			{{ this.currentSection.hasOwnProperty('title_short') ? this.currentSection.title_short : this.currentSection.title }}

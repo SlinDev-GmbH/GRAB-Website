@@ -2,10 +2,10 @@
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
 
-import { DeleteUserLogsRequest } from '../requests/logging/DeleteUserLogsRequest';
-import { GetUserLogsRequest } from '../requests/logging/GetUserLogsRequest';
+import { DeleteUserLogsRequest } from '../../../requests/logging/DeleteUserLogsRequest';
+import { GetUserLogsRequest } from '../../../requests/logging/GetUserLogsRequest';
 
-import CardLogLogging from './CardLogLogging.vue';
+import CardLogLogging from '../../../components/CardLogLogging.vue';
 
 export default {
 	components: {

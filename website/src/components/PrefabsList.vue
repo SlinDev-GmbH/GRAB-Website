@@ -4,7 +4,7 @@ import { mapState } from 'pinia';
 
 import { LevelLoader } from '@grab/level-loader/LevelLoader';
 import * as THREE from 'three';
-import { levelRoots } from '../assets/levelRoots.js';
+import { levelRoots } from '../lib/levelRoots.js';
 
 import { DownloadPrefabRequest } from '../requests/prefabs/DownloadPrefabRequest.js';
 import { PrefabBlockRequest } from '../requests/prefabs/PrefabBlockRequest.js';

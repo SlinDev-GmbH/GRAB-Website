@@ -1,7 +1,7 @@
 <script>
-import { SearchLogsRequest } from '../requests/logging/SearchLogsRequest';
+import { SearchLogsRequest } from '../../../requests/logging/SearchLogsRequest';
 
-import CardLogLogging from './CardLogLogging.vue';
+import CardLogLogging from '../../../components/CardLogLogging.vue';
 
 export default {
 	components: {

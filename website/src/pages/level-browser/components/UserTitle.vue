@@ -1,14 +1,14 @@
 <script>
 import { useUserStore } from '@/stores/user';
 import { mapState } from 'pinia';
-import ModerationHistory from './ModerationHistory.vue';
-import PrefabsList from './PrefabsList.vue';
-import PurchaseHistory from './PurchaseHistory.vue';
-import UserModerationTools from './UserModerationTools.vue';
+import ModerationHistory from '../../../components/ModerationHistory.vue';
+import PrefabsList from '../../../components/PrefabsList.vue';
+import PurchaseHistory from '../../../components/PurchaseHistory.vue';
+import UserModerationTools from '../../../components/UserModerationTools.vue';
 
-import { GetPrefabListRequest } from '../requests/prefabs/GetPrefabListRequest.js';
-import { GetUserInfoAdminRequest } from '../requests/users/GetUserInfoAdminRequest.js';
-import { GetUserInfoRequest } from '../requests/users/GetUserInfoRequest.js';
+import { GetPrefabListRequest } from '../../../requests/prefabs/GetPrefabListRequest.js';
+import { GetUserInfoAdminRequest } from '../../../requests/users/GetUserInfoAdminRequest.js';
+import { GetUserInfoRequest } from '../../../requests/users/GetUserInfoRequest.js';
 
 export default {
 	components: {
@@ -177,7 +177,7 @@ export default {
 						alt="Creator"
 						title="Creator"
 						class="creator-icon"
-						src="./../assets/icons/checkmark.svg"
+						src="../../../assets/icons/checkmark.svg"
 					/>
 					<span v-if="userInfo.is_moderator" title="Moderator" class="moderator-icon">M</span>
 					<span v-if="userInfo.is_admin || userInfo.is_developer" title="Developer" class="developer-icon">D</span>
@@ -195,21 +195,21 @@ export default {
 			<div v-if="loaded && isModerator" class="history-buttons">
 				<button v-if="isSuperModerator" class="history-button" @click="togglePurchaseHistory">
 					Purchases
-					<img src="./../assets/icons/clock.svg" alt="history" />
+					<img src="../../../assets/icons/clock.svg" alt="history" />
 				</button>
 				<button v-if="isSuperModerator" class="history-button" @click="toggleModerationHistory">
 					Moderation
-					<img src="./../assets/icons/clock.svg" alt="history" />
+					<img src="../../../assets/icons/clock.svg" alt="history" />
 				</button>
 			</div>
 			<div v-if="loaded && isModerator" class="prefab-buttons">
 				<button class="history-button" @click="togglePrefabsList(false)">
 					<span ref="prefabButtonText">Prefabs</span>
-					<img src="./../assets/icons/block.svg" alt="prefabs" />
+					<img src="../../../assets/icons/block.svg" alt="prefabs" />
 				</button>
 				<button class="history-button" @click="togglePrefabsList(true)">
 					<span ref="prefabInfoButtonText">Info</span>
-					<img src="./../assets/icons/block.svg" alt="prefabs" />
+					<img src="../../../assets/icons/block.svg" alt="prefabs" />
 				</button>
 			</div>
 		</div>
@@ -217,8 +217,8 @@ export default {
 			<div v-if="loaded && isSuperModerator" class="user-id">
 				<span>{{ identifier }}</span>
 				<button class="copy" @click="copyId">
-					<img v-show="!copied" src="./../assets/icons/copy.svg" />
-					<img v-show="copied" src="./../assets/icons/copied.svg" />
+					<img v-show="!copied" src="../../../assets/icons/copy.svg" />
+					<img v-show="copied" src="../../../assets/icons/copied.svg" />
 				</button>
 			</div>
 			<div v-if="loaded && isSuperModerator" class="user-tab-moderation-container">

@@ -2,13 +2,51 @@ import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 import { resolve } from 'path';
 import postcssNesting from 'postcss-nesting';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import mkcert from 'vite-plugin-mkcert';
+
+// The level viewer is served at /levels/viewer separately
+function levelViewerPage(): Plugin {
+	const levelViewerSourcePath = 'src/pages/level-viewer';
+	const levelViewerUrlPath = 'levels/viewer';
+
+	return {
+		name: 'grab-level-viewer-page',
+		enforce: 'post',
+		configureServer(server) {
+			server.middlewares.use((req, _res, next) => {
+				const url = req.url ?? '';
+				const [pathname = '', search] = url.split('?');
+
+				if (pathname === `/${levelViewerUrlPath}` || pathname.startsWith(`/${levelViewerUrlPath}/`)) {
+					const rest = pathname.slice(`/${levelViewerUrlPath}`.length) || '/';
+					req.url = `/${levelViewerSourcePath}${rest}${search ? `?${search}` : ''}`;
+				}
+
+				next();
+			});
+		},
+		generateBundle(_options, bundle) {
+			const source = `${levelViewerSourcePath}/index.html`;
+			const target = `${levelViewerUrlPath}/index.html`;
+
+			const entry = bundle[source];
+			if (entry?.type !== 'asset') return;
+
+			this.emitFile({
+				type: 'asset',
+				fileName: target,
+				source: entry.source,
+			});
+			delete bundle[source];
+		},
+	};
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(() => {
 	return {
-		plugins: [vue(), mkcert()],
+		plugins: [vue(), mkcert(), levelViewerPage()],
 		resolve: {
 			alias: {
 				'@': fileURLToPath(new URL('./src/', import.meta.url)),
@@ -25,14 +63,23 @@ export default defineConfig(() => {
 			rollupOptions: {
 				input: {
 					main: resolve(import.meta.dirname, 'index.html'),
-					'levels/viewer': resolve(import.meta.dirname, 'levels/viewer/index.html'),
+					'levels/viewer': resolve(import.meta.dirname, 'src/pages/level-viewer/index.html'),
 				},
 				output: {
-					manualChunks(path) {
-						if (!path.includes('node_modules')) return;
-						const name = path.toString().split('node_modules/')[1]!.split('/')[0]!.toString();
-
-						if (name.includes('three')) return 'three';
+					codeSplitting: {
+						groups: [
+							{ name: 'three', test: /node_modules[\\/]three[\\/]/ },
+							{
+								name: 'protobuf',
+								test: /node_modules[\\/](protobufjs|long)[\\/]|__vite-browser-external/,
+							},
+							{
+								name: 'vue',
+								test: /node_modules[\\/](@vue|vue)[\\/]|plugin-vue:export-helper/,
+							},
+							{ name: 'level-format', test: /packages[\\/]level-format[\\/]/ },
+							{ name: 'level-loader', test: /packages[\\/]level-loader[\\/]/ },
+						],
 					},
 					entryFileNames: 'assets/[name]-[hash].js',
 					chunkFileNames: 'assets/[name]-[hash].js',
@@ -42,6 +89,10 @@ export default defineConfig(() => {
 		},
 		server: {
 			https: {},
+			port: 5173,
+			strictPort: true,
+		},
+		preview: {
 			port: 5173,
 			strictPort: true,
 		},

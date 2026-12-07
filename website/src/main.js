@@ -6,7 +6,7 @@ import App from './App.vue';
 import * as config from './configuration';
 import router from './router';
 
-import './assets/main.css';
+import './styles/main.css';
 
 const app = createApp(App);
 app.config.globalProperties.$api_server_url = config.SERVER_URL;

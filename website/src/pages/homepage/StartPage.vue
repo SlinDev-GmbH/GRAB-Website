@@ -89,8 +89,8 @@ export default {
 		</main>
 		<div id="players">
 			<div>
-				<img src="./../assets/player.png" title="Player by BlackCat508" alt="GRAB player" />
-				<img src="./../assets/editor.png" title="Builder by BlackCat508" alt="GRAB builder" />
+				<img src="../../assets/player.png" title="Player by BlackCat508" alt="GRAB player" />
+				<img src="../../assets/editor.png" title="Builder by BlackCat508" alt="GRAB builder" />
 			</div>
 		</div>
 		<footer>

@@ -7,6 +7,8 @@
 	"scripts": {
 		"dev": "pnpm --filter @grab/website dev",
 		"build": "pnpm -r --if-present build",
+		"preview": "pnpm -r --if-present preview",
+		"host": "pnpm -r --if-present host",
 		"typecheck": "tsc --noEmit && pnpm -r --if-present typecheck",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
