@@ -104,8 +104,8 @@ export default {
 	background: #0000004f;
 }
 
-.navbar :deep(.dropdown),
-.navbar :deep(.dropdown-content) {
+.navbar .dropdown,
+.navbar .dropdown-content {
 	z-index: 2000;
 }
 </style>

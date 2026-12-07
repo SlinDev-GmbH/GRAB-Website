@@ -180,12 +180,13 @@ const userStore = useUserStore(pinia);
 if (!Object.values(E).every(Boolean)) {
 	window.toast('Page load failed', 'error');
 } else {
-	await init();
+	void init();
 }
 
 async function init() {
 	// do first so they work even when the page is broken
 
+	document.addEventListener('pointerlockchange', pointerLockChanged, false);
 	E.backButton.addEventListener('click', backButtonPressed);
 	E.copyButton.addEventListener('click', copyLevelURLPressed);
 
@@ -585,7 +586,7 @@ async function init() {
 
 				moderationImageElement.addEventListener('click', () => {
 					console.log(image.camera_position);
-					camera.position.set(-image.camera_position[0], image.camera_position[1], -image.camera_position[2]);
+					camera.position.set(image.camera_position[0], image.camera_position[1], image.camera_position[2]);
 					const quaternion = new THREE.Quaternion();
 					quaternion.x = image.camera_rotation[0];
 					quaternion.y = image.camera_rotation[1];
@@ -593,8 +594,8 @@ async function init() {
 					quaternion.w = image.camera_rotation[3];
 
 					const euler = new THREE.Euler().setFromQuaternion(quaternion, 'XYZ');
-					controls.eulerVector.x = euler.y;
-					controls.eulerVector.y = euler.x + Math.PI;
+					controls.eulerVector.x = euler.x;
+					controls.eulerVector.y = euler.y;
 					controls.updateRotationVector();
 				});
 				E.moderationContainer.appendChild(moderationImageElement);
@@ -659,7 +660,7 @@ async function init() {
 				camera.position.set(defaultSpawn.position.x, defaultSpawn.position.y + 2.0, defaultSpawn.position.z);
 				const euler = new THREE.Euler().setFromQuaternion(defaultSpawn.quaternion, 'YXZ');
 				controls.eulerVector.x = 0;
-				controls.eulerVector.y = euler.y + Math.PI;
+				controls.eulerVector.y = euler.y;
 				controls.updateRotationVector();
 			}
 		};
@@ -675,7 +676,7 @@ async function init() {
 			camera.position.set(spawnData.position.x, spawnData.position.y + 2.0, spawnData.position.z);
 			const euler = new THREE.Euler().setFromQuaternion(spawnData.quaternion, 'YXZ');
 			controls.eulerVector.x = 0;
-			controls.eulerVector.y = euler.y + Math.PI;
+			controls.eulerVector.y = euler.y;
 			controls.updateRotationVector();
 		};
 		E.goToStartLabel.after(' ', spawnButton);
@@ -707,10 +708,10 @@ async function init() {
 				signTextElement.appendChild(signTextNode);
 				signTextElement.onclick = function () {
 					controls.eulerVector.x = 0;
-					controls.eulerVector.y = euler.y + Math.PI;
+					controls.eulerVector.y = euler.y;
 					controls.updateRotationVector();
 
-					const offset = new THREE.Vector3(0, 0, -1);
+					const offset = new THREE.Vector3(0, 0, 1);
 					if (object.parent?.quaternion) offset.applyQuaternion(object.parent.quaternion);
 					offset.applyQuaternion(object.quaternion);
 
@@ -754,13 +755,13 @@ async function init() {
 		camera.position.set(spawnData.position.x, spawnData.position.y + 2.0, spawnData.position.z);
 		const euler = new THREE.Euler().setFromQuaternion(spawnData.quaternion, 'YXZ');
 		controls.eulerVector.x = 0;
-		controls.eulerVector.y = euler.y + Math.PI;
+		controls.eulerVector.y = euler.y;
 		controls.updateRotationVector();
 	} else if (defaultSpawn) {
 		camera.position.set(defaultSpawn.position.x, defaultSpawn.position.y + 2.0, defaultSpawn.position.z);
 		const euler = new THREE.Euler().setFromQuaternion(defaultSpawn.quaternion, 'YXZ');
 		controls.eulerVector.x = 0;
-		controls.eulerVector.y = euler.y + Math.PI;
+		controls.eulerVector.y = euler.y;
 		controls.updateRotationVector();
 	} else {
 		camera.position.set(0, 2, 0);
@@ -918,8 +919,6 @@ async function init() {
 	E.fogButton.addEventListener('click', toggleFog);
 
 	window.addEventListener('resize', onWindowResize);
-
-	document.addEventListener('pointerlockchange', pointerLockChanged, false);
 
 	E.timeSlider.addEventListener('input', () => {
 		isSliderDragging = true;
@@ -1385,18 +1384,18 @@ function playReplay(replayKey: string) {
 				for (const frame of replay.frames) {
 					const checkpoint = frame.checkpoint;
 					if (checkpoint) {
-						cx = checkpoint.x ? -checkpoint.x : cx;
+						cx = checkpoint.x ?? cx;
 						cy = checkpoint.y ?? cy;
-						cz = checkpoint.z ? -checkpoint.z : cz;
+						cz = checkpoint.z ?? cz;
 						trackRoute();
 						attemptStart = colors.length;
 					}
 
 					const position = frame.position;
 					if (position) {
-						const nx = position.x ? -position.x : x;
+						const nx = position.x ?? x;
 						const ny = position.y ?? y;
-						const nz = position.z ? -position.z : z;
+						const nz = position.z ?? z;
 
 						((r = 0.5), (g = 0.5), (b = 1));
 						const nd = new THREE.Vector3(x, y, z).distanceTo(new THREE.Vector3(nx, ny, nz));
