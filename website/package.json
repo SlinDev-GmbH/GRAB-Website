@@ -11,6 +11,8 @@
 		"typecheck": "vue-tsc --noEmit"
 	},
 	"dependencies": {
+		"@grab/level-format": "workspace:*",
+		"@grab/level-loader": "workspace:*",
 		"pako": "^2.1.0",
 		"pinia": "^3.0.4",
 		"pinia-plugin-persistedstate": "^4.7.1",
@@ -20,11 +22,13 @@
 		"vue-router": "^5.1.0"
 	},
 	"devDependencies": {
+		"@types/node": "^26.0.0",
 		"@types/pako": "^2.0.4",
 		"@types/three": "^0.159.0",
 		"@vitejs/plugin-vue": "^6.0.7",
-		"esbuild": "^0.28.1",
 		"postcss-nesting": "^14.0.0",
+		"typescript": "^6.0.3",
+		"vite": "^8.0.16",
 		"vite-plugin-mkcert": "^2.1.0",
 		"vue-tsc": "^3.3.5"
 	}

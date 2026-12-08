@@ -18,13 +18,11 @@ dist
 !.env.example
 
 # swap
-*.sw[a-p]
- *.sw?
+*.sw[a-z]
 
 # logs
 logs
 *.log
 
 # other
-/configuration.js
 /public

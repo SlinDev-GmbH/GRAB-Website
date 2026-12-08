@@ -24,7 +24,7 @@ pnpm format
 pnpm typecheck
 ```
 
-`pnpm check` runs typecheck, lint and format checking together.
+`pnpm check` runs typecheck, lint and format together.
 
 ## Build
 
@@ -42,7 +42,7 @@ Development helper scripts in `scripts/`:
 | Script                                | Description                         |
 | ------------------------------------- | ----------------------------------- |
 | `bump-version.sh major\|minor\|patch` | Bump the project version and commit |
-| `generate.sh`                         | Run proto helpers codegen           |
+| `generate.sh`                         | Regenerate protobuf types           |
 | `downscale-textures.sh`               | Downscale level loader textures     |
 | `copy-cosmetics.sh`                   | Copy game cosmetics for the website |
 
@@ -82,7 +82,7 @@ Separate page routes are in `website/src/pages/`.
 | Folder            | Description        |
 | ----------------- | ------------------ |
 | `src/pages/`      | routed pages       |
-| `src/components/` | sjared components  |
+| `src/components/` | shared components  |
 | `src/lib/`        | main JS/TS sources |
 | `src/requests/`   | API requests       |
 | `src/stores/`     | pinia stores       |

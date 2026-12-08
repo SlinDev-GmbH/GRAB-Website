@@ -33,7 +33,7 @@ import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import * as protobuf from 'protobufjs';
 import * as THREE from 'three';
-import { GLTFExporter } from 'three/examples/jsm//exporters/GLTFExporter.js';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { createApp } from 'vue';
 import { FreeControls } from './free_controls.js';
 
