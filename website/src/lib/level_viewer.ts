@@ -25,6 +25,7 @@ import { RemoveUserFavoritesRequest } from '@/requests/users/RemoveUserFavorites
 import { ResetReportsRequest } from '@/requests/users/ResetReportsRequest.js';
 import { SetUserFavoritesRequest } from '@/requests/users/SetUserFavoritesRequest.js';
 import { useUserStore } from '@/stores/user';
+import { useViewerStore } from '@/stores/viewer';
 import { LevelNodeStart } from '@grab/level-format/proto.js';
 import { load_root } from '@grab/level-format/root.js';
 import { LevelData, LevelLoader, LevelNodeObject } from '@grab/level-loader/LevelLoader';
@@ -138,6 +139,7 @@ const E = getElements([
 	['locationButton', 'location-button'],
 	['downloadButton', 'download-button'],
 	['fogButton', 'fog-button'],
+	['lightsButton', 'lights-button'],
 	['playPauseContainer', 'play-pause'],
 	['pauseButton', 'pause'],
 	['playButton', 'play'],
@@ -174,7 +176,9 @@ const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);
 const app = createApp(App);
 app.use(pinia);
+
 const userStore = useUserStore(pinia);
+const viewerStore = useViewerStore(pinia);
 
 if (!Object.values(E).every(Boolean)) {
 	window.toast('Page load failed', 'error');
@@ -233,7 +237,7 @@ async function init() {
 		// defaults
 		renderSky: true,
 		useSceneLighting: true,
-		useLevelLights: true,
+		useLevelLights: viewerStore.lightsEnabled,
 		applyFog: true,
 		renderParticles: true,
 		prewarmParticlesOnLoad: false,
@@ -924,6 +928,8 @@ async function init() {
 	E.locationButton.addEventListener('click', copyLocationURLPressed);
 	E.downloadButton.addEventListener('click', exportLevelAsGLB);
 	E.fogButton.addEventListener('click', toggleFog);
+	E.lightsButton.addEventListener('click', toggleLights);
+	setLightsButtonLabel();
 
 	window.addEventListener('resize', onWindowResize);
 
@@ -1098,6 +1104,16 @@ function toggleFog() {
 			}
 		}
 	});
+}
+
+function setLightsButtonLabel() {
+	E.lightsButton.setAttribute('value', viewerStore.lightsEnabled ? 'Lights: On' : 'Lights: Off');
+}
+
+function toggleLights() {
+	viewerStore.toggleLights();
+	level.config.useLevelLights = viewerStore.lightsEnabled;
+	setLightsButtonLabel();
 }
 
 function openFullscreen() {
