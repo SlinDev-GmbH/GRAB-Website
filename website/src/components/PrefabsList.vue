@@ -66,15 +66,28 @@ export default {
 
 			if (!window._levelLoader)
 				window._levelLoader = new LevelLoader(load_root(), {
-					sky: false,
-					lights: true,
-					text: true,
-					triggers: true,
-					GASM: true,
-					sound: true,
-					light: true,
-					sublevels: true,
-					static: true,
+					// no sky since in DOM
+					renderSky: false,
+					// keep lighting
+					useSceneLighting: true,
+					useLevelLights: true,
+					// no fog
+					applyFog: false,
+					// show particles
+					renderParticles: true,
+					// warm particles since we dont update the scene
+					prewarmParticlesOnLoad: true,
+					// show sign text
+					renderSignText: true,
+					// show editor only stuff
+					renderStartArrow: true,
+					useSublevelTriggerMaterial: true,
+					nodes: {
+						levelNodeTrigger: true,
+						levelNodeGASM: true,
+						levelNodeSound: true,
+						levelNodeLight: true,
+					},
 				});
 
 			for (const prefab of this.prefabsList || []) {

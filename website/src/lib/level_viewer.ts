@@ -229,16 +229,24 @@ async function init() {
 	// load level and scene
 
 	const formattedBuffer = new Uint8Array(responseBody);
-	window._levelLoader ??= new LevelLoader(load_root());
-	window._levelLoader.config({
-		sky: true,
-		lights: true,
-		text: userStore.isVerifier,
-		triggers: false, // false by default even with perms
-		sound: false,
-		sublevels: userStore.isVerifier,
-		static: false,
-	});
+	const loaderOptions = {
+		// defaults
+		renderSky: true,
+		useSceneLighting: true,
+		useLevelLights: true,
+		applyFog: true,
+		renderParticles: true,
+		prewarmParticlesOnLoad: false,
+		// verifiers see more that may be useful
+		renderSignText: userStore.isVerifier,
+		renderStartArrow: userStore.isVerifier,
+		useSublevelTriggerMaterial: userStore.isVerifier,
+		// defaults
+		nodes: {},
+	};
+
+	window._levelLoader ??= new LevelLoader(load_root(), loaderOptions);
+	window._levelLoader.config(loaderOptions);
 	level = await window._levelLoader.load(formattedBuffer);
 
 	scene = new THREE.Scene();

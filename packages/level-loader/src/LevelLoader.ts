@@ -135,16 +135,26 @@ export interface LevelData {
 }
 
 export interface LevelConfig {
-	sky: boolean;
-	lights: boolean;
-	text: boolean;
-	triggers: boolean;
-	sound: boolean;
-	light: boolean;
-	sublevels: boolean;
-	static: boolean;
-	fog: boolean;
-	GASM: boolean;
+	/** Render the level skybox behind everything. */
+	renderSky: boolean;
+	/** Add the ambient and sun lights to the scene. */
+	useSceneLighting: boolean;
+	/** Let levelNodeLight nodes contribute to lighting materials. */
+	useLevelLights: boolean;
+	/** Apply fog to node materials. */
+	applyFog: boolean;
+	/** Add text to sign nodes. */
+	renderSignText: boolean;
+	/** Render the particle systems of gravity and particle nodes. */
+	renderParticles: boolean;
+	/** Show the start arrow of the facing direction. */
+	renderStartArrow: boolean;
+	/** Run a few particle simulation steps so emitters start filled. */
+	prewarmParticlesOnLoad: boolean;
+	/** Draw sublevel triggers with the alternate material. */
+	useSublevelTriggerMaterial: boolean;
+	/** Initial visibility of each level node type. */
+	nodes: Partial<Record<LevelNodeKey, boolean>>;
 }
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
@@ -249,20 +259,16 @@ export function levelData(root: Root): LevelData {
 	return level;
 }
 
+const defaultNodeVisibility: Partial<Record<LevelNodeKey, boolean>> = {
+	levelNodeTrigger: false,
+	levelNodeSound: false,
+	levelNodeLight: false,
+	levelNodeGASM: false,
+};
+
 class LevelLoader {
 	textLoader: TextLoader;
-	options: LevelConfig = {
-		sky: true,
-		lights: true,
-		text: false,
-		triggers: false,
-		sound: false,
-		light: false,
-		sublevels: false,
-		static: false,
-		fog: true,
-		GASM: false,
-	};
+	options: LevelConfig;
 	shapes: THREE.BufferGeometry[] = [];
 	objects: THREE.BufferGeometry[] = [];
 	shapePromise: Promise<void>;
@@ -273,9 +279,9 @@ class LevelLoader {
 
 	constructor(
 		private root: Root,
-		options: Partial<LevelConfig> = {},
+		options: LevelConfig,
 	) {
-		this.config(options);
+		this.options = { ...options, nodes: { ...options.nodes } };
 
 		textureLoader = new THREE.TextureLoader();
 		loadPatternTextures();
@@ -321,8 +327,15 @@ class LevelLoader {
 		this.skyMaterial = skyMaterial;
 	}
 
-	config(options: Partial<LevelConfig> = {}) {
-		Object.assign(this.options, options);
+	config(options: LevelConfig) {
+		const { nodes, ...rest } = options;
+		Object.assign(this.options, rest);
+		Object.assign(this.options.nodes, nodes);
+	}
+
+	// visibility of a level node type, falling back to the default then to visible
+	private nodeVisible(key: LevelNodeKey): boolean {
+		return this.options.nodes[key] ?? defaultNodeVisibility[key] ?? true;
 	}
 
 	async load(data: Uint8Array | Level): Promise<LevelData> {
@@ -330,7 +343,7 @@ class LevelLoader {
 
 		const { root, shapes, objects, materials, objectMaterials } = this;
 
-		if (this.options.lights) {
+		if (this.options.useSceneLighting) {
 			const ambientLight = new THREE.AmbientLight(0x404040);
 			level.scene.add(ambientLight);
 
@@ -339,18 +352,29 @@ class LevelLoader {
 			level.scene.add(sunLight);
 		}
 
+		const updateLights = () => {
+			if (this.options.useLevelLights) {
+				level.lights.update();
+			} else {
+				level.lights.pointCount.value = 0;
+				level.lights.spotCount.value = 0;
+			}
+		};
+
 		level.update = (delta: number) => {
 			level.meta.time += delta;
 			for (const object of level.nodes.animated) {
 				updateObjectAnimation(object, level.meta.time);
 			}
-			for (const object of level.nodes.levelNodeGravity) {
-				updateObjectParticles(object, delta);
+			if (this.options.renderParticles) {
+				for (const object of level.nodes.levelNodeGravity) {
+					updateObjectParticles(object, delta);
+				}
+				for (const object of level.nodes.levelNodeParticleEmitter) {
+					updateObjectParticles(object, delta);
+				}
 			}
-			for (const object of level.nodes.levelNodeParticleEmitter) {
-				updateObjectParticles(object, delta);
-			}
-			level.lights.update();
+			updateLights();
 		};
 
 		const LevelMessage = root.lookupType('COD.Level.Level');
@@ -400,7 +424,7 @@ class LevelLoader {
 		sky.renderOrder = 1000; // sky should be rendered after opaque, before transparent
 		sky.userData.isSky = true;
 		scene.add(sky);
-		sky.visible = this.options.sky;
+		sky.visible = this.options.renderSky;
 
 		const allMaterials = [...materials, ...objectMaterials];
 
@@ -485,7 +509,7 @@ class LevelLoader {
 					object.initialPosition = object.position.clone();
 					object.initialRotation = object.quaternion.clone();
 
-					if (!node.levelNodeGravity.hideParticles) {
+					if (this.options.renderParticles && !node.levelNodeGravity.hideParticles) {
 						const particleGeometry = new THREE.BufferGeometry();
 
 						let particleColor = new THREE.Color(1.0, 1.0, 1.0);
@@ -690,7 +714,7 @@ class LevelLoader {
 					const particlePoints = new THREE.Points(particleGeometry, particleMaterial);
 
 					particlePoints.frustumCulled = false;
-					scene.add(particlePoints);
+					if (this.options.renderParticles) scene.add(particlePoints);
 					parentNode.add(object);
 					object.userData.update = (delta: number) => {
 						const positions = particleGeometry.getAttribute('position').array;
@@ -769,7 +793,7 @@ class LevelLoader {
 						particleGeometry.getAttribute('scale').needsUpdate = true;
 					};
 
-					if (this.options.static) {
+					if (this.options.prewarmParticlesOnLoad && this.options.renderParticles) {
 						for (let i = 0; i < 10; i++) {
 							object.userData.update(lifeSpanMax / 10);
 						}
@@ -1005,7 +1029,7 @@ class LevelLoader {
 					}
 
 					let material;
-					if (isSublevelTrigger && this.options.sublevels) {
+					if (isSublevelTrigger && this.options.useSublevelTriggerMaterial) {
 						material = objectMaterials[5];
 					} else {
 						material = objectMaterials[4];
@@ -1053,8 +1077,6 @@ class LevelLoader {
 					newMaterial.uniforms.worldNormalMatrix.value = normalMatrix;
 					newMaterial.uniforms.frozenNormalMatrix.value = normalMatrix;
 
-					object.visible = this.options.triggers;
-
 					level.nodes.shape[node.levelNodeTrigger.shape ?? 1000]?.push(object);
 					level.nodes.levelNodeTrigger.push(object);
 					level.complexity += 3;
@@ -1100,8 +1122,6 @@ class LevelLoader {
 					newMaterial.uniforms.worldNormalMatrix.value = normalMatrix;
 					newMaterial.uniforms.frozenNormalMatrix.value = normalMatrix;
 
-					object.visible = this.options.GASM;
-
 					level.nodes.levelNodeGASM.push(object);
 					level.complexity += 5;
 				} else if (node.levelNodeSound) {
@@ -1140,8 +1160,6 @@ class LevelLoader {
 					normalMatrix.getNormalMatrix(worldMatrix);
 					newMaterial.uniforms.worldNormalMatrix.value = normalMatrix;
 					newMaterial.uniforms.frozenNormalMatrix.value = normalMatrix;
-
-					object.visible = this.options.sound;
 
 					level.nodes.levelNodeSound.push(object);
 					level.complexity += 8;
@@ -1189,8 +1207,6 @@ class LevelLoader {
 					newMaterial.uniforms.worldNormalMatrix.value = normalMatrix;
 					newMaterial.uniforms.frozenNormalMatrix.value = normalMatrix;
 
-					object.visible = this.options.light;
-
 					level.nodes.levelNodeLight.push(object);
 					level.lights.add(object, node.levelNodeLight);
 					level.complexity += 5;
@@ -1205,13 +1221,13 @@ class LevelLoader {
 							objects[0],
 							objectMaterials[0],
 						) as unknown as LevelNodeObject<LevelNodeStart>;
-						object.add(new THREE.Mesh(objects[2], objectMaterials[10]));
+						if (this.options.renderStartArrow) object.add(new THREE.Mesh(objects[2], objectMaterials[10]));
 					} else {
 						object = new THREE.Mesh(
 							objects[0],
 							objectMaterials[6],
 						) as unknown as LevelNodeObject<LevelNodeStart>;
-						object.add(new THREE.Mesh(objects[2], objectMaterials[11]));
+						if (this.options.renderStartArrow) object.add(new THREE.Mesh(objects[2], objectMaterials[11]));
 					}
 					obj = object;
 
@@ -1296,7 +1312,7 @@ class LevelLoader {
 
 					const signText = node.levelNodeSign.text;
 
-					if (signText && this.options.text) {
+					if (signText && this.options.renderSignText) {
 						const color = new THREE.Color(1, 1, 1);
 						if (node.levelNodeSign.color) {
 							color.r = node.levelNodeSign.color.r ?? 0;
@@ -1322,7 +1338,9 @@ class LevelLoader {
 					// set obj.userData.is<NodeType>
 					const nodeTypeEntry = Object.entries(node).find((entry) => entry[0].startsWith('levelNode'));
 					if (nodeTypeEntry) {
-						obj.userData[nodeTypeEntry[0].replace('levelNode', 'is')] = true;
+						const nodeTypeKey = nodeTypeEntry[0] as LevelNodeKey;
+						obj.userData[nodeTypeKey.replace('levelNode', 'is')] = true;
+						obj.visible = this.nodeVisible(nodeTypeKey);
 					}
 
 					if (!obj.userData.isGroup) {
@@ -1350,7 +1368,7 @@ class LevelLoader {
 
 		loadLevelNodes(decoded.levelNodes ?? [], scene);
 		scene.updateMatrixWorld(true);
-		level.lights.update();
+		updateLights();
 
 		return level;
 	}
@@ -1481,7 +1499,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1492,7 +1510,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.2, 0.2, 0.2, 16.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1503,7 +1521,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.6, 0.6, 0.6, 64.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1514,7 +1532,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.0, 0.0, 0.0, 1.0],
 			0.0,
 			1.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1525,7 +1543,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.2, 0.2, 0.2, 32.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1536,7 +1554,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.3, 0.3, 0.3, 32.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1547,7 +1565,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.0, 0.0, 0.0, 1.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1558,7 +1576,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.2, 0.2, 0.2, 16.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1569,7 +1587,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.15, 0.15, 0.15, 16.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1580,7 +1598,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.8, 0.8, 0.8, 64.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1591,7 +1609,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.6, 0.6, 0.6, 64.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 	];
@@ -1603,7 +1621,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 		depthWrite: false,
 		uniforms: {
 			diffuseColor: { value: [0.0, 1.0, 0.0, 1.0] },
-			fogEnabled: { value: options.fog ? 1.0 : 0.0 },
+			fogEnabled: { value: options.applyFog ? 1.0 : 0.0 },
 			isSelected: { value: false },
 		},
 	});
@@ -1615,7 +1633,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 		depthWrite: false,
 		uniforms: {
 			diffuseColor: { value: [1.0, 0.0, 0.0, 1.0] },
-			fogEnabled: { value: options.fog ? 1.0 : 0.0 },
+			fogEnabled: { value: options.applyFog ? 1.0 : 0.0 },
 			isSelected: { value: false },
 		},
 	});
@@ -1627,7 +1645,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 		depthWrite: false,
 		uniforms: {
 			diffuseColor: { value: [1.0, 1.0, 0.0, 1.0] },
-			fogEnabled: { value: options.fog ? 1.0 : 0.0 },
+			fogEnabled: { value: options.applyFog ? 1.0 : 0.0 },
 			isSelected: { value: false },
 		},
 	});
@@ -1639,7 +1657,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 		depthWrite: false,
 		uniforms: {
 			diffuseColor: { value: [0.0, 1.0, 0.0, 1.0] },
-			fogEnabled: { value: options.fog ? 1.0 : 0.0 },
+			fogEnabled: { value: options.applyFog ? 1.0 : 0.0 },
 			isSelected: { value: false },
 		},
 	});
@@ -1651,7 +1669,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 		depthWrite: false,
 		uniforms: {
 			diffuseColor: { value: [1.0, 1.0, 0.0, 1.0] },
-			fogEnabled: { value: options.fog ? 1.0 : 0.0 },
+			fogEnabled: { value: options.applyFog ? 1.0 : 0.0 },
 			isSelected: { value: false },
 		},
 	});
@@ -1667,7 +1685,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.3, 0.3, 0.3, 16.0],
 			0.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1678,7 +1696,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			1.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1689,7 +1707,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			1.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1700,7 +1718,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			1.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		altStartMaterial,
@@ -1708,7 +1726,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			vertexShader: SHADERS.particleVS,
 			fragmentShader: SHADERS.particleFS,
 			uniforms: {
-				fogEnabled: { value: options.fog ? 1.0 : 0.0 },
+				fogEnabled: { value: options.applyFog ? 1.0 : 0.0 },
 				isSelected: { value: false },
 			},
 		}),
@@ -1720,7 +1738,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			1.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		getMaterialForTexture(
@@ -1731,7 +1749,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			1.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 		startDirectionMaterial,
@@ -1744,7 +1762,7 @@ function buildMaterials(lights: Lights, options: LevelConfig) {
 			[0.4, 0.4, 0.4, 64.0],
 			1.0,
 			0.0,
-			options.fog ? 1.0 : 0.0,
+			options.applyFog ? 1.0 : 0.0,
 			lights,
 		),
 	];
