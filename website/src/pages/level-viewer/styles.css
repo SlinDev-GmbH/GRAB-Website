@@ -155,7 +155,7 @@ body {
 .download-button,
 .fullscreen-button,
 #leaderboard-button {
-	width: 120px;
+	width: 90px;
 	height: 30px;
 	font-weight: bold;
 	border-radius: 2em;

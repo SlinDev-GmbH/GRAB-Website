@@ -1096,6 +1096,7 @@ function animation() {
 function toggleFog() {
 	isFogEnabled = !isFogEnabled;
 	const fogValue = isFogEnabled ? 1.0 : 0.0;
+	E.fogButton.setAttribute('value', isFogEnabled ? 'Fog: On' : 'Fog: Off');
 
 	scene.traverse(function (node) {
 		if (node instanceof THREE.Mesh || node instanceof THREE.Points) {
