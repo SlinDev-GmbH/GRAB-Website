@@ -129,6 +129,7 @@ export interface LevelData {
 	complexity: number;
 	scene: THREE.Scene;
 	update: (delta: number) => void;
+	config: LevelConfig;
 	meta: {
 		time: number;
 	};
@@ -219,7 +220,7 @@ type ObjectMaterialsList = [
 	LevelNodeShaderMaterial, // light
 ];
 
-export function levelData(root: Root): LevelData {
+export function levelData(root: Root, config: LevelConfig): LevelData {
 	const level: LevelData = {
 		level: {},
 		root: root,
@@ -247,6 +248,7 @@ export function levelData(root: Root): LevelData {
 		update: () => {
 			// noop
 		},
+		config,
 		meta: {
 			time: 0.0,
 		},
@@ -334,16 +336,17 @@ class LevelLoader {
 	}
 
 	// visibility of a level node type, falling back to the default then to visible
-	private nodeVisible(key: LevelNodeKey): boolean {
-		return this.options.nodes[key] ?? defaultNodeVisibility[key] ?? true;
+	private nodeVisible(config: LevelConfig, key: LevelNodeKey): boolean {
+		return config.nodes[key] ?? defaultNodeVisibility[key] ?? true;
 	}
 
 	async load(data: Uint8Array | Level): Promise<LevelData> {
-		const level = levelData(this.root);
+		const level = levelData(this.root, { ...this.options, nodes: { ...this.options.nodes } });
 
+		const { config } = level;
 		const { root, shapes, objects, materials, objectMaterials } = this;
 
-		if (this.options.useSceneLighting) {
+		if (config.useSceneLighting) {
 			const ambientLight = new THREE.AmbientLight(0x404040);
 			level.scene.add(ambientLight);
 
@@ -353,7 +356,7 @@ class LevelLoader {
 		}
 
 		const updateLights = () => {
-			if (this.options.useLevelLights) {
+			if (config.useLevelLights) {
 				level.lights.update();
 			} else {
 				level.lights.pointCount.value = 0;
@@ -366,7 +369,7 @@ class LevelLoader {
 			for (const object of level.nodes.animated) {
 				updateObjectAnimation(object, level.meta.time);
 			}
-			if (this.options.renderParticles) {
+			if (config.renderParticles) {
 				for (const object of level.nodes.levelNodeGravity) {
 					updateObjectParticles(object, delta);
 				}
@@ -424,7 +427,7 @@ class LevelLoader {
 		sky.renderOrder = 1000; // sky should be rendered after opaque, before transparent
 		sky.userData.isSky = true;
 		scene.add(sky);
-		sky.visible = this.options.renderSky;
+		sky.visible = config.renderSky;
 
 		const allMaterials = [...materials, ...objectMaterials];
 
@@ -509,7 +512,7 @@ class LevelLoader {
 					object.initialPosition = object.position.clone();
 					object.initialRotation = object.quaternion.clone();
 
-					if (this.options.renderParticles && !node.levelNodeGravity.hideParticles) {
+					if (config.renderParticles && !node.levelNodeGravity.hideParticles) {
 						const particleGeometry = new THREE.BufferGeometry();
 
 						let particleColor = new THREE.Color(1.0, 1.0, 1.0);
@@ -714,7 +717,7 @@ class LevelLoader {
 					const particlePoints = new THREE.Points(particleGeometry, particleMaterial);
 
 					particlePoints.frustumCulled = false;
-					if (this.options.renderParticles) scene.add(particlePoints);
+					if (config.renderParticles) scene.add(particlePoints);
 					parentNode.add(object);
 					object.userData.update = (delta: number) => {
 						const positions = particleGeometry.getAttribute('position').array;
@@ -793,7 +796,7 @@ class LevelLoader {
 						particleGeometry.getAttribute('scale').needsUpdate = true;
 					};
 
-					if (this.options.prewarmParticlesOnLoad && this.options.renderParticles) {
+					if (config.prewarmParticlesOnLoad && config.renderParticles) {
 						for (let i = 0; i < 10; i++) {
 							object.userData.update(lifeSpanMax / 10);
 						}
@@ -1029,7 +1032,7 @@ class LevelLoader {
 					}
 
 					let material;
-					if (isSublevelTrigger && this.options.useSublevelTriggerMaterial) {
+					if (isSublevelTrigger && config.useSublevelTriggerMaterial) {
 						material = objectMaterials[5];
 					} else {
 						material = objectMaterials[4];
@@ -1221,13 +1224,13 @@ class LevelLoader {
 							objects[0],
 							objectMaterials[0],
 						) as unknown as LevelNodeObject<LevelNodeStart>;
-						if (this.options.renderStartArrow) object.add(new THREE.Mesh(objects[2], objectMaterials[10]));
+						if (config.renderStartArrow) object.add(new THREE.Mesh(objects[2], objectMaterials[10]));
 					} else {
 						object = new THREE.Mesh(
 							objects[0],
 							objectMaterials[6],
 						) as unknown as LevelNodeObject<LevelNodeStart>;
-						if (this.options.renderStartArrow) object.add(new THREE.Mesh(objects[2], objectMaterials[11]));
+						if (config.renderStartArrow) object.add(new THREE.Mesh(objects[2], objectMaterials[11]));
 					}
 					obj = object;
 
@@ -1312,7 +1315,7 @@ class LevelLoader {
 
 					const signText = node.levelNodeSign.text;
 
-					if (signText && this.options.renderSignText) {
+					if (signText && config.renderSignText) {
 						const color = new THREE.Color(1, 1, 1);
 						if (node.levelNodeSign.color) {
 							color.r = node.levelNodeSign.color.r ?? 0;
@@ -1340,7 +1343,7 @@ class LevelLoader {
 					if (nodeTypeEntry) {
 						const nodeTypeKey = nodeTypeEntry[0] as LevelNodeKey;
 						obj.userData[nodeTypeKey.replace('levelNode', 'is')] = true;
-						obj.visible = this.nodeVisible(nodeTypeKey);
+						obj.visible = this.nodeVisible(config, nodeTypeKey);
 					}
 
 					if (!obj.userData.isGroup) {
