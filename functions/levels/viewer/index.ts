@@ -160,8 +160,14 @@ export async function onRequest(context: Ctx) {
 					levelThumbHeight = '' + levelThumb.height;
 				}
 
-				assetText = assetText.replace('__PAGE_TITLE__', escapeHTML(levelInfo.title));
-				assetText = assetText.replace('__PAGE_DESCRIPTION__', escapeHTML(metaDescription));
+				assetText = assetText.replace(
+					'<title>Not Found</title>',
+					`<title>${escapeHTML(levelInfo.title)}</title>`,
+				);
+				assetText = assetText.replace(
+					'<meta name="description" content="Not found" />',
+					`<meta name="description" content="${escapeHTML(metaDescription)}" />`,
+				);
 				assetText = assetText.replace('__PAGE_PREVIEW_IMAGE_URL__', escapeHTML(levelThumbUrl));
 				assetText = assetText.replace('__PAGE_PREVIEW_IMAGE_WIDTH__', escapeHTML(levelThumbWidth));
 				assetText = assetText.replace('__PAGE_PREVIEW_IMAGE_HEIGHT__', escapeHTML(levelThumbHeight));
