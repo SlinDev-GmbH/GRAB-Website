@@ -85,6 +85,7 @@ function getElements<const T extends Entry[]>(elements: T & UniqueKeys<T>): { [K
 }
 
 const E = getElements([
+	['canvas', 'canvas'],
 	['titleLabel', 'title'],
 	['tagsLabel', 'tags'],
 	['creatorsLabel', 'creators'],
@@ -267,6 +268,7 @@ async function init() {
 
 	THREE.ColorManagement.enabled = true;
 	renderer = new THREE.WebGLRenderer({
+		canvas: E.canvas as HTMLCanvasElement,
 		antialias: true,
 		preserveDrawingBuffer: true,
 	});
@@ -275,8 +277,6 @@ async function init() {
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.setClearColor(new THREE.Color(143.0 / 255.0, 182.0 / 255.0, 221.0 / 255.0), 1.0);
 	renderer.setAnimationLoop(animation);
-	renderer.domElement.id = 'canvas';
-	document.body.appendChild(renderer.domElement);
 	renderer.domElement.onclick = async function () {
 		await renderer.domElement.requestPointerLock();
 	};
