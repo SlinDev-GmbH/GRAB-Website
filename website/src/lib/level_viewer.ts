@@ -204,7 +204,10 @@ async function init() {
 	}
 
 	const detailResponseBody = await GetLevelDetailsRequest(levelIdentifier);
-	if (!detailResponseBody) return;
+	if (!detailResponseBody) {
+		badLevel('INVALID IDENTIFIER');
+		return;
+	}
 
 	if (detailResponseBody.hidden === true && !userStore.isSuperModerator) {
 		badLevel('NOT AVAILABLE');
