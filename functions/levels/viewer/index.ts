@@ -165,7 +165,7 @@ export async function onRequest(context: Ctx) {
 					`<title>${escapeHTML(levelInfo.title)}</title>`,
 				);
 				assetText = assetText.replace(
-					'<meta name="description" content="Not found" />',
+					'<meta name="description" content="Not Found" />',
 					`<meta name="description" content="${escapeHTML(metaDescription)}" />`,
 				);
 				assetText = assetText.replace('__PAGE_PREVIEW_IMAGE_URL__', escapeHTML(levelThumbUrl));
